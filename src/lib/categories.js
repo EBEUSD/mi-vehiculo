@@ -58,6 +58,7 @@ export const SERVICE_TYPES = [
   "Mecánica de flotas e hidráulica pesada",
   "Llantería industrial y agrícola",
   "Soldadura industrial y torno",
+  "Otro",
 ];
 
 // serviceType que se guarda en el backend (/services): slug estable por tipo
