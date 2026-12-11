@@ -32,6 +32,8 @@ const AdminLogin = () => {
 
   return (
     <div className={styles.page}>
+      <title>Administración | Mi Vehículo</title>
+      <meta name="robots" content="noindex" />
       <div className={styles.card}>
         <div className={styles.logo}>
           <span className={styles.logoIcon}>A</span>
