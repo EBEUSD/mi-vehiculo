@@ -51,6 +51,7 @@ export const SERVICE_TYPES = [
   "Servicio de grúas y auxilio vial",
   "Transporte de vehículos y plataformas",
   "Llantería móvil",
+  "Alineación y balanceo",
   "Car audio y alarmas",
   "Polarizado y wrapping",
   "Cerrajería automotriz y llaves con chip",
