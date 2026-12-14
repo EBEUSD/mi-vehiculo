@@ -13,6 +13,9 @@ import useSafeTimeout from "../../../hooks/useSafeTimeout";
 import { VEHICLE_CATEGORIES } from "../../../lib/categories";
 import { apiErrorMessage, errorCode, publishItem } from "../../../lib/publishing";
 import LocationSelect from "../shared/LocationSelect/LocationSelect";
+import VideoUploader from "../../../components/VideoUploader/VideoUploader";
+import { normalizeVideoList } from "../../../lib/videos";
+import { usePricing } from "../../../lib/pricing";
 import styles from "./EditarVehiculo.module.css";
 
 /* ── Constants ──────────────────────────────── */
@@ -39,6 +42,8 @@ const fromApi = (v, attrDefs) => {
   const transmisionDef = attrDefs.find((d) => d.name?.toLowerCase().includes("transm"));
   return {
     vehicleId:         v.id,
+    plan:              v.plan || null,
+    videos:            normalizeVideoList(v.videos || []),
     marcaId:           String(v.brand?.id  || ""),
     marca:             v.brand?.name        || "",
     modeloId:          String(v.model?.id  || ""),
@@ -109,6 +114,9 @@ const EditarVehiculo = () => {
   const [saveError, setSaveError] = useState("");
   const [errors, setErrors]     = useState({});
   const [uploadingImages, setUploadingImages] = useState(false);
+  const [uploadingVideos, setUploadingVideos] = useState(false);
+  const { plans } = usePricing();
+  const premiumVideos = plans.find((p) => p.id === "premium")?.videos || 0;
 
   /* Load vehicle + catalog data in parallel */
   useEffect(() => {
@@ -120,8 +128,14 @@ const EditarVehiculo = () => {
     ])
       .then(([vehicleRes, defsRes, brandsRes]) => {
         if (ignore) return;
-        setForm(fromApi(vehicleRes.data, defsRes.data || []));
+        const loaded = fromApi(vehicleRes.data, defsRes.data || []);
+        setForm(loaded);
         setBrands(brandsRes.data || []);
+        if (!vehicleRes.data?.videos) {
+          api.get(`/vehicles/${loaded.vehicleId}/videos`)
+            .then((r) => { if (!ignore) setForm((p) => (p ? { ...p, videos: normalizeVideoList(r) } : p)); })
+            .catch(() => { /* sin videos o endpoint no disponible */ });
+        }
       })
       .catch(() => { if (!ignore) setNotFound(true); })
       .finally(() => { if (!ignore) setLoading(false); });
@@ -281,6 +295,35 @@ const EditarVehiculo = () => {
       setSaveError("No se pudieron subir las imágenes.");
     } finally {
       setUploadingImages(false);
+    }
+  };
+
+  /* Videos: solo Premium (en borrador se permiten hasta el tope de Premium) */
+  const handleUploadVideos = async (files) => {
+    setUploadingVideos(true);
+    try {
+      const fd = new FormData();
+      files.forEach((f) => fd.append("videos", f));
+      const res = await api.upload(`/vehicles/${form.vehicleId}/videos`, fd);
+      const added = normalizeVideoList(res);
+      setForm((p) => ({ ...p, videos: [...p.videos, ...added] }));
+    } catch (err) {
+      throw new Error(apiErrorMessage(err, "No se pudo subir el video."));
+    } finally {
+      setUploadingVideos(false);
+    }
+  };
+
+  const handleDeleteVideo = async (video) => {
+    if (!video.id || !window.confirm("¿Eliminar este video?")) return;
+    setUploadingVideos(true);
+    try {
+      await api.delete(`/vehicles/${form.vehicleId}/videos/${video.id}`);
+      setForm((p) => ({ ...p, videos: p.videos.filter((v) => v.id !== video.id) }));
+    } catch (err) {
+      setSaveError(apiErrorMessage(err, "No se pudo eliminar el video."));
+    } finally {
+      setUploadingVideos(false);
     }
   };
 
@@ -566,6 +609,32 @@ const EditarVehiculo = () => {
                 </div>
               )}
             </section>
+
+            {/* Videos (plan Premium) */}
+            {(() => {
+              const allowed = !form.plan || form.plan === "PREMIUM" || form.status === "DRAFT";
+              return (
+                <section className={styles.card}>
+                  {allowed && premiumVideos > 0 ? (
+                    <VideoUploader
+                      videos={form.videos}
+                      max={premiumVideos}
+                      busy={uploadingVideos}
+                      onAdd={handleUploadVideos}
+                      onRemove={handleDeleteVideo}
+                    />
+                  ) : (
+                    <>
+                      <h2 className={styles.cardTitle}>Videos</h2>
+                      <p className={styles.noPhotos}>
+                        Los videos están incluidos en el plan Premium (hasta {premiumVideos || 2} por publicación).
+                        {form.videos.length > 0 && " Esta publicación tiene videos de un plan anterior."}
+                      </p>
+                    </>
+                  )}
+                </section>
+              );
+            })()}
 
           </div>
 

@@ -27,7 +27,7 @@ const FAQS = [
   { id: 7,  cat: "publicaciones", q: "¿Puedo editar o eliminar mi publicación?",                a: "Sí, desde tu panel de vendedor podés editar, pausar o eliminar tus publicaciones en cualquier momento. Los cambios se reflejan de forma inmediata en el sitio." },
   { id: 8,  cat: "cuenta",        q: "¿Cómo cambio mi contraseña?",                            a: "Ingresá a tu cuenta, accedé a Configuración y seleccioná \"Cambiar contraseña\". También podés hacerlo desde el link \"¿Olvidaste tu contraseña?\" en la pantalla de inicio de sesión." },
   { id: 9,  cat: "pagos",         q: "¿Cómo está protegida mi información personal?",          a: "Tu información personal está protegida bajo nuestra Política de Privacidad. Utilizamos encriptación SSL y no compartimos tus datos con terceros sin tu consentimiento, salvo lo requerido por ley." },
-  { id: 10, cat: "vendedores",    q: "¿Cuántas fotos puedo subir en mi publicación?",          a: "Depende del plan elegido: Gratuito hasta 5 fotos, Básico hasta 10 fotos y Premium hasta 15 fotos y 1 video. La suscripción anual incluye una mayor cantidad de fotos y videos. Recomendamos incluir fotos del exterior, interior, motor y cualquier detalle relevante del vehículo para atraer más interesados." },
+  { id: 10, cat: "vendedores",    q: "¿Cuántas fotos puedo subir en mi publicación?",          a: "Depende del plan elegido: Gratuito hasta 5 fotos, Básico hasta 10 fotos y Premium hasta 15 fotos y 2 videos de hasta 60 segundos. La suscripción anual incluye una mayor cantidad de fotos y videos. Recomendamos incluir fotos del exterior, interior, motor y cualquier detalle relevante del vehículo para atraer más interesados." },
 ];
 
 // Links en las respuestas: [texto](https://...)

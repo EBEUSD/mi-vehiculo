@@ -13,11 +13,11 @@ export const readDraft = (key) => {
   } catch { return null; }
 };
 
-// Guarda el formulario sin fotos (los File no se pueden serializar)
+// Guarda el formulario sin fotos ni videos (los File no se pueden serializar)
 export const writeDraft = (key, formData, extra = {}) => {
   try {
-    const { fotos: _fotos, ...rest } = formData;
-    localStorage.setItem(key, JSON.stringify({ formData: { ...rest, fotos: [] }, ...extra, savedAt: new Date().toISOString() }));
+    const { fotos: _fotos, videos: _videos, ...rest } = formData;
+    localStorage.setItem(key, JSON.stringify({ formData: { ...rest, fotos: [], videos: [] }, ...extra, savedAt: new Date().toISOString() }));
     return true;
   } catch { return false; }
 };

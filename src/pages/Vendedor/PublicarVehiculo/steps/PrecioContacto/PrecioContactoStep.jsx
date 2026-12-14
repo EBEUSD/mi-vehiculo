@@ -4,6 +4,9 @@ import { formatUSD, isValidPrice } from "../../../../../lib/money";
 import { formatSvPhone, isValidSvPhone } from "../../../../../lib/phone";
 import LocationSelect from "../../../shared/LocationSelect/LocationSelect";
 import PlanPublicacionStep from "../PlanPublicacion/PlanPublicacionStep";
+import VideoUploader from "../../../../../components/VideoUploader/VideoUploader";
+import { usePricing } from "../../../../../lib/pricing";
+import { revokeVideoPreviews } from "../../../../../lib/videos";
 import styles from "./PrecioContactoStep.module.css";
 
 const calcReach = (fd) => {
@@ -34,6 +37,10 @@ const Toggle = ({ label, value, onSelect }) => (
 );
 
 const PrecioContactoStep = ({ formData, onChange }) => {
+  // Videos: solo con el plan Premium (tope de GET /payments/pricing)
+  const { plans } = usePricing();
+  const maxVideos = plans.find((p) => p.id === "premium")?.videos || 0;
+  const setVideos = (value) => onChange({ target: { name: "videos", value } });
   const [maxReached,  setMaxReached]  = useState(() => calcReach(formData));
   const [currentCard, setCurrentCard] = useState(() => calcReach(formData));
   const [snapshot,    setSnapshot]    = useState(null);
@@ -311,6 +318,23 @@ const PrecioContactoStep = ({ formData, onChange }) => {
       {isVisible(3) && (
         <div className={`${styles.planSection} ${styles.fadeIn}`}>
           <PlanPublicacionStep formData={formData} onChange={onChange} />
+          {formData.plan === "premium" && maxVideos > 0 && (
+            <div className={styles.videosBlock}>
+              <VideoUploader
+                videos={formData.videos || []}
+                max={maxVideos}
+                title="Videos del vehículo (Premium)"
+                onAdd={(files) => setVideos([
+                  ...(formData.videos || []),
+                  ...files.map((file) => ({ file, preview: URL.createObjectURL(file) })),
+                ])}
+                onRemove={(v) => {
+                  revokeVideoPreviews([v]);
+                  setVideos((formData.videos || []).filter((x) => x !== v));
+                }}
+              />
+            </div>
+          )}
         </div>
       )}
     </div>

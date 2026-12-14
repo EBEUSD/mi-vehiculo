@@ -26,6 +26,7 @@ import { useAuth } from "../../context/AuthContext";
 import { loginHref } from "../../lib/redirect";
 import { formatSvPhone } from "../../lib/phone";
 import { labelForApiCategory } from "../../lib/categories";
+import { normalizeVideoList } from "../../lib/videos";
 import styles from "./VehiculoDetalle.module.css";
 
 const mapVehicle = (v) => ({
@@ -353,6 +354,19 @@ const VehiculoDetalle = () => {
 
   const similar = similarState.id === rawId ? similarState.list : [];
 
+  // Videos (plan Premium): vienen en el detalle o, si no, por GET /vehicles/:id/videos
+  const [videoState, setVideoState] = useState({ id: null, list: [] });
+  const rawVideos = raw?.videos;
+  useEffect(() => {
+    if (!rawId || rawVideos) return;
+    let ignore = false;
+    api.get(`/vehicles/${rawId}/videos`)
+      .then((res) => { if (!ignore) setVideoState({ id: rawId, list: normalizeVideoList(res) }); })
+      .catch(() => {});
+    return () => { ignore = true; };
+  }, [rawId, rawVideos]);
+  const videos = rawVideos ? normalizeVideoList(rawVideos) : videoState.id === rawId ? videoState.list : [];
+
   if (loading) {
     return (
       <div className={styles.page}>
@@ -550,6 +564,25 @@ const VehiculoDetalle = () => {
                   <span>Transmisión</span>
                 </div>
               </div>
+
+              {videos.length > 0 && (
+                <div className={styles.card}>
+                  <h2>Videos</h2>
+                  <div className={styles.videoList}>
+                    {videos.map((v, i) => (
+                      <video
+                        key={v.id || v.url}
+                        src={v.url}
+                        controls
+                        preload="metadata"
+                        playsInline
+                        className={styles.video}
+                        aria-label={`Video ${i + 1} de ${vehicle.title}`}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {vehicle.description && (
                 <div className={styles.card}>
