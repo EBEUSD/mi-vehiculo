@@ -72,7 +72,7 @@ const mapRowToPub = (row) => ({
   ...pubBase(row),
   titulo:    [row.brand?.name, row.model?.name, row.version].filter(Boolean).join(" "),
   año:       row.year || 0,
-  km:        (row.mileage || 0).toLocaleString("en-US"),
+  km:        `${(row.mileage || 0).toLocaleString("en-US")} ${row.mileageUnit === "MI" ? "millas" : "km"}`,
   precio:    money(row.price),
   type:      "vehicle",
   itemType:  "vehicle",
@@ -245,7 +245,7 @@ function PubCard({ pub, compact, onToggle, onDelete, onEdit, onHighlight, onRepu
         <span className={styles.pubMeta}>
           {pub.type !== "vehicle"
             ? `${pub.tipo || "Producto"} · ${pub.precio}`
-            : `${pub.año} · ${pub.km} km · ${pub.precio}`
+            : `${pub.año} · ${pub.km} · ${pub.precio}`
           }
         </span>
         {!compact && (isFeatured(pub) || (pub.expiresAt && pub.status === "activo")) && (

@@ -172,7 +172,7 @@ const DatosVehiculoStep = ({ formData, onChange }) => {
     formData.tipoOperacion,
     formData.condicion === "Nuevo" || !applies.km
       ? formData.condicion + (applies.km ? " · 0 km" : "")
-      : `Usado · ${Number(formData.kilometraje || 0).toLocaleString("en-US")} km`,
+      : `Usado · ${Number(formData.kilometraje || 0).toLocaleString("en-US")} ${formData.kmUnit === "MI" ? "millas" : "km"}`,
   ].filter(Boolean).join(" · ");
 
   return (
@@ -436,7 +436,20 @@ const DatosVehiculoStep = ({ formData, onChange }) => {
                         onChange={onChange}
                         placeholder="Ej.: 85000"
                       />
-                      <span>km</span>
+                      <span>{formData.kmUnit === "MI" ? "millas" : "km"}</span>
+                    </div>
+                    <div className={`${styles.condToggle} ${styles.unitToggle}`} role="group" aria-label="Unidad del kilometraje">
+                      {[["KM", "Kilómetros"], ["MI", "Millas"]].map(([v, label]) => (
+                        <button
+                          key={v}
+                          type="button"
+                          aria-pressed={(formData.kmUnit || "KM") === v}
+                          className={`${styles.condBtn} ${(formData.kmUnit || "KM") === v ? styles.condBtnActive : ""}`}
+                          onClick={() => setValue("kmUnit", v)}
+                        >
+                          {label}
+                        </button>
+                      ))}
                     </div>
                   </div>
                 )}

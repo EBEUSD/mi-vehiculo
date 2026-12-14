@@ -34,7 +34,7 @@ const FeaturedCars = () => {
           const liked = isFavorite(vehicle.id);
           const meta = [
             vehicle.year,
-            vehicle.km != null ? formatKm(vehicle.km) : null,
+            vehicle.km != null ? formatKm(vehicle.km, vehicle.kmUnit) : null,
             vehicle.location,
           ].filter(Boolean).join(" • ");
           return (

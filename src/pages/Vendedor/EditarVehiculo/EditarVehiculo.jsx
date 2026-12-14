@@ -46,6 +46,7 @@ const fromApi = (v, attrDefs) => {
     anio:              String(v.year        || ""),
     version:           v.version            || "",
     km:                String(v.mileage     || 0),
+    kmUnit:            v.mileageUnit === "MI" ? "MI" : "KM",
     condicion:         v.condition === "NEW" ? "Nuevo" : "Usado",
     origen:            v.origin || "",
     // Antes de tener enum propio, los paneles se guardaban como CAMIONETA
@@ -193,6 +194,7 @@ const EditarVehiculo = () => {
         condition:          form.condicion === "Nuevo" ? "NEW" : "USED",
         origin:             form.origen || undefined,
         mileage:            parseInt(String(form.km).replace(/\D/g, "")) || 0,
+        mileageUnit:        form.kmUnit,
         price:              parseMoney(form.precio),
         currency:           "USD",
         acceptsExchange:    form.aceptaPermuta === "Si",
@@ -398,7 +400,10 @@ const EditarVehiculo = () => {
                 <Field label="Kilometraje" required error={errors.km}>
                   <div className={styles.inputSuffix}>
                     <input type="text" name="km" value={form.km} onChange={handleChange} placeholder="Ej: 85000" />
-                    <span>km</span>
+                    <select name="kmUnit" value={form.kmUnit} onChange={handleChange} aria-label="Unidad del kilometraje" className={styles.unitSelect}>
+                      <option value="KM">km</option>
+                      <option value="MI">millas</option>
+                    </select>
                   </div>
                 </Field>
 

@@ -200,7 +200,7 @@ const VehicleFiltersSidebar = ({
       <RangeGroup label="Precio" minKey="priceMin" maxKey="priceMax" prefix="$" filters={filters} onFilterChange={onFilterChange} />
 
       {applies.km && (
-        <RangeGroup label="Kilometraje" minKey="kmMin" maxKey="kmMax" filters={filters} onFilterChange={onFilterChange} />
+        <RangeGroup label="Kilometraje (km)" minKey="kmMin" maxKey="kmMax" filters={filters} onFilterChange={onFilterChange} />
       )}
 
       {applies.fuel && (

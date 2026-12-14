@@ -57,7 +57,7 @@ const initialForm = {
   tipoOperacion: "Venta",
   // marca/modelo con id numérico para la API + nombre para mostrar
   marcaId: "", marca: "", modeloId: "", modelo: "", anio: "", version: "",
-  kilometraje: "", condicion: "Usado", origen: "",
+  kilometraje: "", kmUnit: "KM", condicion: "Usado", origen: "",
 
   precio: "", moneda: "USD",
   aceptaPermuta: "Si", precioNegociable: "Si", financiacion: "Si", infoFinanciacion: "",
@@ -291,6 +291,7 @@ const PublicarVehiculo = () => {
       condition:          formData.condicion === "Nuevo" ? "NEW" : "USED",
       origin:             formData.origen || undefined,
       mileage:            formData.condicion === "Nuevo" || !applies.km ? undefined : parseInt(String(formData.kilometraje).replace(/\D/g, ""), 10) || 0,
+      mileageUnit:        formData.condicion === "Nuevo" || !applies.km ? undefined : (formData.kmUnit === "MI" ? "MI" : "KM"),
       price:              parseMoney(formData.precio),
       currency:           "USD",
       acceptsExchange:    formData.aceptaPermuta   === "Si",

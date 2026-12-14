@@ -301,7 +301,8 @@
 .condBtnActive { background: #1a6eff; color: #fff; }
 
 .inputSuffix { position: relative; }
-.inputSuffix input { padding-right: 52px; }
+.inputSuffix input { padding-right: 76px; }
+.unitToggle { margin-top: 8px; }
 
 .inputSuffix span {
   position: absolute;

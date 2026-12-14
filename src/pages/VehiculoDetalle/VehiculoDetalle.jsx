@@ -38,6 +38,7 @@ const mapVehicle = (v) => ({
   segment:      v.segment?.name || "",
   year:         v.year         || null,
   km:           v.mileage ?? null,
+  kmUnit:       v.mileageUnit || "KM",
   price:        Number(v.price) || 0,
   currency:     v.currency     || "USD",
   fuel:         attrValue(v, "combustible"),
@@ -404,7 +405,7 @@ const VehiculoDetalle = () => {
     ["Modelo",      vehicle.model],
     ["Versión",     vehicle.version],
     ["Año",         vehicle.year],
-    ["Kilometraje", vehicle.km != null ? formatKm(vehicle.km) : ""],
+    ["Kilometraje", vehicle.km != null ? formatKm(vehicle.km, vehicle.kmUnit) : ""],
     ["Combustible", vehicle.fuel],
     ["Transmisión", vehicle.transmission],
     ["Carrocería",  vehicle.segment],
@@ -454,7 +455,7 @@ const VehiculoDetalle = () => {
     ...(vehicle.model && { model: vehicle.model }),
     ...(vehicle.year && { vehicleModelDate: String(vehicle.year) }),
     ...(vehicle.km != null && {
-      mileageFromOdometer: { "@type": "QuantitativeValue", value: vehicle.km, unitCode: "KMT" },
+      mileageFromOdometer: { "@type": "QuantitativeValue", value: vehicle.km, unitCode: vehicle.kmUnit === "MI" ? "SMI" : "KMT" },
     }),
     ...(vehicle.fuel && { fuelType: vehicle.fuel }),
     ...(vehicle.transmission && { vehicleTransmission: vehicle.transmission }),
@@ -537,7 +538,7 @@ const VehiculoDetalle = () => {
                   <span>Año</span>
                 </div>
                 <div className={styles.quickItem}>
-                  <strong>{vehicle.km != null ? formatKm(vehicle.km) : "—"}</strong>
+                  <strong>{vehicle.km != null ? formatKm(vehicle.km, vehicle.kmUnit) : "—"}</strong>
                   <span>Kilometraje</span>
                 </div>
                 <div className={styles.quickItem}>
