@@ -3,7 +3,7 @@ import { Routes, Route, Navigate, useLocation, useNavigate } from "react-router-
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { warmupCatalog } from "./lib/catalogCache";
 import { needsOnboarding } from "./lib/identity";
-import { takeNext } from "./lib/redirect";
+import { loginHref, takeNext } from "./lib/redirect";
 import ScrollToTop from "./components/ScrollToTop/ScrollToTop";
 import Footer from "./components/Footer/Footer";
 import InstallPrompt from "./components/InstallPrompt/InstallPrompt";
@@ -58,8 +58,10 @@ function OAuthLanding() {
 
 function PrivateRoute({ children }) {
   const { user, loading } = useAuth();
+  const { pathname, search } = useLocation();
   if (loading) return null;
-  return user ? children : <Navigate to="/login" replace />;
+  // Después de iniciar sesión vuelve a la página que pidió (ej. /pago/resultado con sus parámetros)
+  return user ? children : <Navigate to={loginHref(pathname + search)} replace />;
 }
 
 function AdminRoute({ children }) {
