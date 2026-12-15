@@ -15,6 +15,7 @@ import { redirectToFeatureCheckout, redirectToWompiCheckout } from "../../../lib
 import { apiErrorMessage, errorCode, productItemType, publishItem } from "../../../lib/publishing";
 import { DEPARTAMENTOS, serviceTypeLabel } from "../../../lib/categories";
 import { ITEM_RESOURCE } from "../../../lib/wompi";
+import { budgetText, wantedCategoryLabel } from "../../../lib/wanted";
 import { validateImageFiles } from "../../../lib/images";
 import useSafeTimeout from "../../../hooks/useSafeTimeout";
 import { isValidSvPhone, normalizeSvPhone } from "../../../lib/phone";
@@ -98,6 +99,20 @@ const mapServiceToPub = (row) => ({
   precio:    row.price ? `${row.priceNote ? `${row.priceNote} ` : ""}${money(row.price)}` : "A convenir",
   type:      "service",
   itemType:  "servicio",
+});
+
+// Aviso de compra: no tiene slug, la página pública va por id
+const mapWantedToPub = (row) => ({
+  ...pubBase(row),
+  slug:      row.id,
+  image:     row.imageUrl || null,
+  titulo:    row.title || "—",
+  tipo:      `Compro · ${wantedCategoryLabel(row.vehicleCategory)}`,
+  año:       "",
+  km:        "",
+  precio:    budgetText(row.budgetMin, row.budgetMax),
+  type:      "wanted",
+  itemType:  "wanted",
 });
 
 const statusEndpoint = (pub) => `/${ITEM_RESOURCE[pub.itemType]}/${pub.id}/status`;
@@ -204,7 +219,7 @@ function ViewInicio({ stats, pubs, leads, unread, onNavigate }) {
   );
 }
 
-const PUB_PATH = { product: "producto", service: "servicio", vehicle: "vehiculo" };
+const PUB_PATH = { product: "producto", service: "servicio", vehicle: "vehiculo", wanted: "compro" };
 const pubPath = (pub) => `/${PUB_PATH[pub.type]}/${pub.slug}`;
 
 function PubCard({ pub, compact, onToggle, onDelete, onEdit, onHighlight, onRepublish }) {
@@ -1391,9 +1406,10 @@ const VendedorDashboard = () => {
           api.get("/profile/vehicles"),
           api.get("/profile/products"),
           api.get("/services/me"),
+          api.get("/wanted/me"),
         ]);
         if (ignore) return;
-        const mappers = [mapRowToPub, mapProductToPub, mapServiceToPub];
+        const mappers = [mapRowToPub, mapProductToPub, mapServiceToPub, mapWantedToPub];
         const rows = results.flatMap((r, i) =>
           r.status === "fulfilled" ? (r.value.data || []).map(mappers[i]) : []);
         if (results.every((r) => r.status !== "fulfilled")) {
@@ -1468,6 +1484,7 @@ const VendedorDashboard = () => {
   const handleEdit = useCallback((pub) => {
     if (pub.type === "product") navigate(`/editar/producto/${pub.id}`);
     else if (pub.type === "service") navigate(`/editar/servicio/${pub.id}`);
+    else if (pub.type === "wanted") navigate(`/editar/compro/${pub.id}`);
     else navigate(`/editar/vehiculo/${pub.slug || pub.id}`);
   }, [navigate]);
 

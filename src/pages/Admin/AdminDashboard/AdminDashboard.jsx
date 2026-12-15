@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { api } from "../../../lib/api";
 import { serviceTypeLabel } from "../../../lib/categories";
+import { budgetText, conditionsText, wantedCategoryLabel } from "../../../lib/wanted";
 import styles from "./AdminDashboard.module.css";
 
 /* ── Badge helpers ──────────────────────────── */
@@ -479,7 +480,7 @@ function Overview() {
   const cards = [
     { label: "Usuarios registrados",  value: userCount                 ?? 0, icon: Users,         color: "blue"   },
     { label: "Publicaciones activas", value: stats?.vehicles?.active   ?? 0, icon: Car,           color: "green"  },
-    { label: "En revisión",           value: (stats?.vehicles?.pending ?? 0) + (stats?.products?.pending ?? 0) + (stats?.services?.pending ?? 0), icon: CheckCircle, color: "yellow" },
+    { label: "En revisión",           value: (stats?.vehicles?.pending ?? 0) + (stats?.products?.pending ?? 0) + (stats?.services?.pending ?? 0) + (stats?.wanted?.pending ?? 0), icon: CheckCircle, color: "yellow" },
     { label: "Consultas recibidas",   value: stats?.leads?.total       ?? 0, icon: MessageCircle, color: "purple" },
   ];
 
@@ -679,6 +680,7 @@ const PUB_KINDS = [
   { id: "vehicles", label: "Vehículos" },
   { id: "products", label: "Repuestos y accesorios" },
   { id: "services", label: "Servicios" },
+  { id: "wanted", label: "Compro vehículo" },
 ];
 
 const pubTitle = (kind, v) => kind === "vehicles"
@@ -766,7 +768,7 @@ function ViewPublicaciones() {
             <option value="PAUSED">Pausados</option>
             <option value="REJECTED">Rechazados</option>
             <option value="EXPIRED">Vencidos</option>
-            {kind !== "services" && <option value="SOLD">Vendidos</option>}
+            {(kind === "vehicles" || kind === "products") && <option value="SOLD">Vendidos</option>}
           </select>
         </div>
       </div>
@@ -785,12 +787,15 @@ function ViewPublicaciones() {
           <tbody>
             {filtered.map((v) => {
               const b     = vehicleBadge(v.status);
-              const price = v.price ? `$${Number(v.price).toLocaleString("en-US")}` : "—";
+              const price = kind === "wanted"
+                ? budgetText(v.budgetMin, v.budgetMax)
+                : v.price ? `${Number(v.price).toLocaleString("en-US")}` : "—";
               return (
                 <tr key={v.id}>
                   <td>
                     <span className={styles.vehicleCell}>{pubTitle(kind, v)}</span>
                     {kind === "services" && v.serviceType && <span className={styles.muted} style={{ display: "block", fontSize: "0.75rem" }}>{serviceTypeLabel(v.serviceType)}</span>}
+                    {kind === "wanted" && <span className={styles.muted} style={{ display: "block", fontSize: "0.75rem" }}>{wantedCategoryLabel(v.vehicleCategory)} · {conditionsText(v.conditions)}</span>}
                     {kind === "products" && v.category?.name && <span className={styles.muted} style={{ display: "block", fontSize: "0.75rem" }}>{v.category.name}</span>}
                   </td>
                   <td className={styles.muted}>{v.seller?.fullName || v.seller?.email || "—"}</td>

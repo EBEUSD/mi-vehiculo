@@ -4,6 +4,7 @@ export const DRAFT_KEYS = {
   servicio:  "miVehiculo_publicarServicioDraft",
   repuesto:  "miVehiculo_publicarRepuestoDraft",
   accesorio: "miVehiculo_publicarAccesorioDraft",
+  wanted:    "miVehiculo_publicarCompraDraft",
 };
 
 export const readDraft = (key) => {

@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { Car, Wrench, Package, UserCog, ChevronRight, ArrowLeft } from "lucide-react";
+import { Car, Wrench, Package, UserCog, ChevronRight, ArrowLeft, Search } from "lucide-react";
 import Navbar from "../../../components/Navbar/Navbar";
 import { VEHICLE_CATEGORIES } from "../../../lib/categories";
 import styles from "./PublicarCategoria.module.css";
@@ -44,6 +44,16 @@ const CATEGORIAS = [
     color: "#d97706",
     bg: "#fffbeb",
     items: ["Taller mecánico", "CarWash", "Grúas", "Trámites SERTRACEN", "Seguros"],
+  },
+  {
+    id: "compro",
+    icon: <Search size={36} />,
+    titulo: "Compro vehículo",
+    sub: "Publicá qué vehículo buscás y cuánto pagás: los vendedores te contactan",
+    ruta: "/publicar/compro",
+    color: "#0f766e",
+    bg: "#f0fdfa",
+    items: ["Nuevo", "Usado", "Chocado", "Rango de precio"],
   },
 ];
 
