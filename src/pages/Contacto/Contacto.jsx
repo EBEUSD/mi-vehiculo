@@ -51,7 +51,7 @@ const CHANNELS = [
   {
     icon: <Mail size={20} />,
     title: "Email",
-    desc: "soporte@mivehiculo.com.sv",
+    desc: "soporte@mivehiculosv.com",
     color: "#059669",
   },
   // TODO: agregar el canal de WhatsApp cuando exista el número oficial
@@ -82,7 +82,7 @@ const Contacto = () => {
     const subject = encodeURIComponent(`[${form.asunto}] - ${form.nombre}`);
     const body    = encodeURIComponent(`Nombre: ${form.nombre}\nEmail: ${form.email}\n\nMensaje:\n${form.mensaje}`);
     // mailto en la misma pestaña: window.open(_blank) deja una pestaña vacía en varios navegadores
-    window.location.href = `mailto:soporte@mivehiculo.com.sv?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:soporte@mivehiculosv.com?subject=${subject}&body=${body}`;
     setSubmitted(true);
   };
 
@@ -144,7 +144,7 @@ const Contacto = () => {
                     <p>
                       Abrimos tu app de correo con el mensaje listo para enviar. Si no se abrió,
                       escribinos a{" "}
-                      <a href="mailto:soporte@mivehiculo.com.sv" className={styles.privacyLink}>soporte@mivehiculo.com.sv</a>.
+                      <a href="mailto:soporte@mivehiculosv.com" className={styles.privacyLink}>soporte@mivehiculosv.com</a>.
                       Respondemos en menos de 24&nbsp;horas hábiles.
                     </p>
                     <button

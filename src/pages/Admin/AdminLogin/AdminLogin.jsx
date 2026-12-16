@@ -49,7 +49,7 @@ const AdminLogin = () => {
               type="text"
               value={form.email}
               onChange={handle("email")}
-              placeholder="admin@mivehiculo.com.sv"
+              placeholder="admin@mivehiculosv.com"
               autoComplete="username"
               required
             />
