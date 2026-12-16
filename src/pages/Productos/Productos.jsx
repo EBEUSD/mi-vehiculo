@@ -15,18 +15,26 @@ const MIN_SEARCH    = 2;    // largo mínimo para buscar en el servidor
 
 const sellerName = (name) => (name && !name.includes("@") ? name : "");
 
-const mapProduct = (p) => ({
-  id:        p.id,
-  slug:      p.slug,
-  href:      `/producto/${p.slug}`,
-  title:     p.title || "",
-  price:     p.price || 0,
-  currency:  p.currency || "USD",
-  condition: p.condition,
-  category:  p.category?.name || "",
-  seller:    sellerName(p.seller?.fullName),
-  image:     primaryImage(p.images),
-});
+const ACCESORIOS_ROOT_ID = 2; // ProductCategory: 1 = Repuestos, 2 = Accesorios
+
+// `parentOf`: id de categoría → id de la raíz (de /products/categories)
+const mapProduct = (p, parentOf) => {
+  const catId = p.category?.id ?? p.categoryId;
+  const root = p.category?.parentId ?? parentOf.get(catId) ?? catId;
+  return {
+    id:        p.id,
+    slug:      p.slug,
+    href:      `/producto/${p.slug}`,
+    title:     p.title || "",
+    price:     p.price || 0,
+    currency:  p.currency || "USD",
+    condition: p.condition,
+    category:  p.category?.name || "",
+    tab:       Number(root) === ACCESORIOS_ROOT_ID ? "accesorios" : "repuestos",
+    seller:    sellerName(p.seller?.fullName),
+    image:     primaryImage(p.images),
+  };
+};
 
 const mapService = (s) => ({
   id:        s.id,
@@ -45,7 +53,6 @@ const TABS = [
   { key: "repuestos",  label: "Repuestos" },
   { key: "accesorios", label: "Accesorios" },
   { key: "servicios",  label: "Servicios" },
-  { key: "otros",      label: "Otros" },
 ];
 
 const TAB_TITLES = {
@@ -53,36 +60,32 @@ const TAB_TITLES = {
   repuestos: "Repuestos",
   accesorios: "Accesorios",
   servicios: "Servicios automotrices",
-  otros: "Otros productos",
 };
 
-const REPUESTO_CATS = new Set([
-  "Motor", "Frenos", "Suspensión", "Dirección", "Transmisión",
-  "Carrocería", "Sistema eléctrico", "Enfriamiento", "Escape", "Neumáticos y rines",
-]);
-const ACCESORIO_CATS = new Set([
-  "Audio y multimedia", "Rines y llantas", "Iluminación", "Exterior", "Interior",
-  "Seguridad", "Cuidado y limpieza", "Tapicería", "Mecánica de rendimiento",
-]);
-
-// Cada categoría cae en una sola pestaña ("Otro" y desconocidas → Otros)
-const tabOf = (category) =>
-  REPUESTO_CATS.has(category)  ? "repuestos"  :
-  ACCESORIO_CATS.has(category) ? "accesorios" :
-  "otros";
+// Árbol de categorías (se pide una vez): sin él, todo cae en Repuestos
+let parentMapPromise = null;
+const getParentMap = () => {
+  parentMapPromise ||= api.get("/products/categories")
+    .then((r) => new Map((r.data || []).map((c) => [c.id, c.parentId ?? c.id])))
+    .catch(() => { parentMapPromise = null; return new Map(); });
+  return parentMapPromise;
+};
 
 /* La búsqueda (`q`) la hace el servidor; la API no filtra por grupo de categorías,
    así que se recorren las páginas del listado y las pestañas se aplican acá. */
 const fetchAllProducts = async (q) => {
   const qs = q ? `&q=${encodeURIComponent(q)}` : "";
-  const first = await api.get(`/products?page=1&limit=${API_PAGE_SIZE}${qs}`);
+  const [first, cats] = await Promise.all([
+    api.get(`/products?page=1&limit=${API_PAGE_SIZE}${qs}`),
+    getParentMap(),
+  ]);
   const rows = [...(first.data || [])];
   const totalPages = Math.min(first.meta?.totalPages || 1, MAX_API_PAGES);
   for (let page = 2; page <= totalPages; page++) {
     const res = await api.get(`/products?page=${page}&limit=${API_PAGE_SIZE}${qs}`);
     rows.push(...(res.data || []));
   }
-  return rows.map(mapProduct);
+  return rows.map((p) => mapProduct(p, cats));
 };
 
 // Servicios: paginado en el servidor
@@ -157,7 +160,7 @@ const Productos = () => {
 
   const filtered = useMemo(() => {
     if (isServicios) return result.items;
-    return result.items.filter((p) => tipo === "todos" || tabOf(p.category) === tipo);
+    return result.items.filter((p) => tipo === "todos" || p.tab === tipo);
   }, [result.items, tipo, isServicios]);
 
   const totalPages  = isServicios ? result.totalPages : Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));

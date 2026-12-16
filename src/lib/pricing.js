@@ -23,7 +23,7 @@ const mergePlans = (server) => PLANS.map((p) => {
   const s = server?.plans?.find((sp) => sp.plan === PLAN_API[p.id]);
   if (!s) return p;
   const cents = Number(s.amountInCents) || 0;
-  return { ...p, amountCents: cents, precio: cents > 0 ? cents / 100 : null, dias: s.durationDays ?? p.dias };
+  return { ...p, amountCents: cents, precio: cents > 0 ? cents / 100 : null, dias: s.durationDays ?? p.dias, videos: s.maxVideos ?? p.videos };
 });
 
 const mergeHighlights = (server) =>

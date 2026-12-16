@@ -26,6 +26,7 @@ import { useAuth } from "../../context/AuthContext";
 import { loginHref } from "../../lib/redirect";
 import { formatSvPhone } from "../../lib/phone";
 import { labelForApiCategory } from "../../lib/categories";
+import { normalizeVideoList } from "../../lib/videos";
 import styles from "./VehiculoDetalle.module.css";
 
 const mapVehicle = (v) => ({
@@ -38,6 +39,7 @@ const mapVehicle = (v) => ({
   segment:      v.segment?.name || "",
   year:         v.year         || null,
   km:           v.mileage ?? null,
+  kmUnit:       v.mileageUnit || "KM",
   price:        Number(v.price) || 0,
   currency:     v.currency     || "USD",
   fuel:         attrValue(v, "combustible"),
@@ -352,6 +354,19 @@ const VehiculoDetalle = () => {
 
   const similar = similarState.id === rawId ? similarState.list : [];
 
+  // Videos (plan Premium): vienen en el detalle o, si no, por GET /vehicles/:id/videos
+  const [videoState, setVideoState] = useState({ id: null, list: [] });
+  const rawVideos = raw?.videos;
+  useEffect(() => {
+    if (!rawId || rawVideos) return;
+    let ignore = false;
+    api.get(`/vehicles/${rawId}/videos`)
+      .then((res) => { if (!ignore) setVideoState({ id: rawId, list: normalizeVideoList(res) }); })
+      .catch(() => {});
+    return () => { ignore = true; };
+  }, [rawId, rawVideos]);
+  const videos = rawVideos ? normalizeVideoList(rawVideos) : videoState.id === rawId ? videoState.list : [];
+
   if (loading) {
     return (
       <div className={styles.page}>
@@ -404,7 +419,7 @@ const VehiculoDetalle = () => {
     ["Modelo",      vehicle.model],
     ["Versión",     vehicle.version],
     ["Año",         vehicle.year],
-    ["Kilometraje", vehicle.km != null ? formatKm(vehicle.km) : ""],
+    ["Kilometraje", vehicle.km != null ? formatKm(vehicle.km, vehicle.kmUnit) : ""],
     ["Combustible", vehicle.fuel],
     ["Transmisión", vehicle.transmission],
     ["Carrocería",  vehicle.segment],
@@ -454,7 +469,7 @@ const VehiculoDetalle = () => {
     ...(vehicle.model && { model: vehicle.model }),
     ...(vehicle.year && { vehicleModelDate: String(vehicle.year) }),
     ...(vehicle.km != null && {
-      mileageFromOdometer: { "@type": "QuantitativeValue", value: vehicle.km, unitCode: "KMT" },
+      mileageFromOdometer: { "@type": "QuantitativeValue", value: vehicle.km, unitCode: vehicle.kmUnit === "MI" ? "SMI" : "KMT" },
     }),
     ...(vehicle.fuel && { fuelType: vehicle.fuel }),
     ...(vehicle.transmission && { vehicleTransmission: vehicle.transmission }),
@@ -537,7 +552,7 @@ const VehiculoDetalle = () => {
                   <span>Año</span>
                 </div>
                 <div className={styles.quickItem}>
-                  <strong>{vehicle.km != null ? formatKm(vehicle.km) : "—"}</strong>
+                  <strong>{vehicle.km != null ? formatKm(vehicle.km, vehicle.kmUnit) : "—"}</strong>
                   <span>Kilometraje</span>
                 </div>
                 <div className={styles.quickItem}>
@@ -549,6 +564,25 @@ const VehiculoDetalle = () => {
                   <span>Transmisión</span>
                 </div>
               </div>
+
+              {videos.length > 0 && (
+                <div className={styles.card}>
+                  <h2>Videos</h2>
+                  <div className={styles.videoList}>
+                    {videos.map((v, i) => (
+                      <video
+                        key={v.id || v.url}
+                        src={v.url}
+                        controls
+                        preload="metadata"
+                        playsInline
+                        className={styles.video}
+                        aria-label={`Video ${i + 1} de ${vehicle.title}`}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {vehicle.description && (
                 <div className={styles.card}>

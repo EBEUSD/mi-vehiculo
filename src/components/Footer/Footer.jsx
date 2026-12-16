@@ -7,6 +7,7 @@ const EXPLORAR = [
   ...VEHICLE_CATEGORIES.filter((c) => ["carros", "motos", "camiones", "maquinaria"].includes(c.id))
     .map((c) => ({ label: c.short, to: `/vehiculos?type=${c.id}&sortBy=relevant&page=1` })),
   ...PRODUCT_CATEGORIES.map((c) => ({ label: c.label, to: c.href })),
+  { label: "Compro vehículo", to: "/compro" },
 ];
 
 const COLUMNS = [

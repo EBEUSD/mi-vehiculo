@@ -9,6 +9,7 @@ import { getPlan, publishLabelFor } from "../../../lib/plans";
 import { isValidPrice, parseMoney } from "../../../lib/money";
 import { isValidSvPhone, normalizeSvPhone } from "../../../lib/phone";
 import { DRAFT_KEYS, clearDraft, readDraft, revokePreviews, writeDraft } from "../../../lib/publishDrafts";
+import { revokeVideoPreviews } from "../../../lib/videos";
 import useSafeTimeout from "../../../hooks/useSafeTimeout";
 import {
   AlertCircle, ArrowLeft, ArrowRight, Check, CheckCircle,
@@ -57,7 +58,7 @@ const initialForm = {
   tipoOperacion: "Venta",
   // marca/modelo con id numérico para la API + nombre para mostrar
   marcaId: "", marca: "", modeloId: "", modelo: "", anio: "", version: "",
-  kilometraje: "", condicion: "Usado", origen: "",
+  kilometraje: "", kmUnit: "KM", condicion: "Usado", origen: "",
 
   precio: "", moneda: "USD",
   aceptaPermuta: "Si", precioNegociable: "Si", financiacion: "Si", infoFinanciacion: "",
@@ -73,7 +74,7 @@ const initialForm = {
   provinceId: "", provincia: "", cityId: "", ciudad: "",
   nombreContacto: "", whatsapp: "", email: "", horarioContacto: "", mostrarWhatsapp: "Si",
 
-  fotos: [], plan: "",
+  fotos: [], videos: [], plan: "",
 };
 
 const DRAFT_KEY = DRAFT_KEYS.vehicle;
@@ -81,7 +82,7 @@ const AUTOSAVE_MS = 600;
 
 const getInitialDraft = () => {
   const draft = readDraft(DRAFT_KEY);
-  return draft?.formData ? { ...initialForm, ...draft.formData, fotos: [] } : initialForm;
+  return draft?.formData ? { ...initialForm, ...draft.formData, fotos: [], videos: [] } : initialForm;
 };
 
 const getInitialStep = () => (readDraft(DRAFT_KEY)?.formData?.categoria ? 1 : 0);
@@ -129,6 +130,7 @@ const PublicarVehiculo = () => {
   const errorRef      = useRef(null);
   const publishingRef = useRef(false);
   const fotosRef      = useRef([]);
+  const videosRef     = useRef([]);
 
   const currentStepData = useMemo(
     () => steps.find((s) => s.id === currentStep) || steps[0],
@@ -146,9 +148,11 @@ const PublicarVehiculo = () => {
 
   // Liberar vistas previas de fotos al salir de la página
   useEffect(() => { fotosRef.current = formData.fotos || []; }, [formData.fotos]);
+  useEffect(() => { videosRef.current = formData.videos || []; }, [formData.videos]);
   useEffect(() => {
     const ref = fotosRef;
-    return () => revokePreviews(ref.current);
+    const vref = videosRef;
+    return () => { revokePreviews(ref.current); revokeVideoPreviews(vref.current); };
   }, []);
 
   const flash = (msg) => {
@@ -238,6 +242,7 @@ const PublicarVehiculo = () => {
     if (!window.confirm("¿Descartar el borrador? Se borrarán todos los datos y fotos cargados en este formulario.")) return;
     clearDraft(DRAFT_KEY);
     revokePreviews(formData.fotos);
+    revokeVideoPreviews(formData.videos);
     setFormData(initialForm);
     setCreated(null);
     setErrors({});
@@ -291,6 +296,7 @@ const PublicarVehiculo = () => {
       condition:          formData.condicion === "Nuevo" ? "NEW" : "USED",
       origin:             formData.origen || undefined,
       mileage:            formData.condicion === "Nuevo" || !applies.km ? undefined : parseInt(String(formData.kilometraje).replace(/\D/g, ""), 10) || 0,
+      mileageUnit:        formData.condicion === "Nuevo" || !applies.km ? undefined : (formData.kmUnit === "MI" ? "MI" : "KM"),
       price:              parseMoney(formData.precio),
       currency:           "USD",
       acceptsExchange:    formData.aceptaPermuta   === "Si",
@@ -368,6 +374,16 @@ const PublicarVehiculo = () => {
           await api.upload(`/vehicles/${progress.id}/images`, fd);
         }
         progress = { ...progress, photosUploaded: true };
+        rememberCreated(progress);
+      }
+
+      // 2b. Videos: solo el plan Premium los incluye (el backend rechaza el resto al cobrar)
+      const videos = formData.plan === "premium" ? (formData.videos || []).filter((v) => v.file) : [];
+      if (videos.length && !progress.videosUploaded) {
+        const fd = new FormData();
+        videos.forEach((v) => fd.append("videos", v.file));
+        await api.upload(`/vehicles/${progress.id}/videos`, fd);
+        progress = { ...progress, videosUploaded: true };
         rememberCreated(progress);
       }
 

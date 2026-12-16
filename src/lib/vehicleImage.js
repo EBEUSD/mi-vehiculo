@@ -25,7 +25,8 @@ const NUM = new Intl.NumberFormat("es-SV", { maximumFractionDigits: 2 });
 
 export const formatNumber = (n) => NUM.format(Number(n) || 0);
 export const formatUSD    = (p) => `$${formatNumber(p)}`;
-export const formatKm     = (km) => `${formatNumber(km)} km`;
+// Kilometraje en la unidad que cargó el vendedor (mileageUnit: KM | MI)
+export const formatKm     = (km, unit) => `${formatNumber(km)} ${unit === "MI" ? "millas" : "km"}`;
 
 // Valor de un atributo dinámico por nombre parcial ("combustible", "transm"…)
 export const attrValue = (row, match) =>
@@ -43,6 +44,7 @@ export const mapVehicleCard = (row) => ({
   model:        row.model?.name || "",
   year:         row.year || null,
   km:           row.mileage ?? null,
+  kmUnit:       row.mileageUnit || "KM",
   price:        Number(row.price) || 0,
   category:     row.category || "",
   type:         row.category ? labelForApiCategory(row.category) : "",
@@ -60,4 +62,4 @@ export const mapVehicleCard = (row) => ({
 
 // Línea de specs "2020 · 55,000 km · Gasolina · Manual" sin "undefined" ni ceros falsos
 export const specsLine = (v) =>
-  [v.year, v.km != null ? formatKm(v.km) : null, v.fuel, v.transmission].filter(Boolean).join(" · ");
+  [v.year, v.km != null ? formatKm(v.km, v.kmUnit) : null, v.fuel, v.transmission].filter(Boolean).join(" · ");

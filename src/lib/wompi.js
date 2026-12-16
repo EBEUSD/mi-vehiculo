@@ -13,6 +13,7 @@ export const ITEM_RESOURCE = {
   repuesto:  "products",
   accesorio: "products",
   servicio:  "services",
+  wanted:    "wanted",
 };
 
 const goToCheckout = async ({ body, context }) => {
@@ -32,7 +33,7 @@ const goToCheckout = async ({ body, context }) => {
 
 /**
  * Pago de una publicación.
- * @param {{ plan: string, itemId: string, itemType: "vehicle"|"repuesto"|"accesorio"|"servicio" }} opts
+ * @param {{ plan: string, itemId: string, itemType: "vehicle"|"repuesto"|"accesorio"|"servicio"|"wanted" }} opts
  */
 export const redirectToWompiCheckout = ({ plan, itemId, itemType }) =>
   goToCheckout({

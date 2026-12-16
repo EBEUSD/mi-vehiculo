@@ -16,6 +16,8 @@ const VehiculoDetalle = lazy(() => import("./pages/VehiculoDetalle/VehiculoDetal
 const Productos = lazy(() => import("./pages/Productos/Productos"));
 const ProductoDetalle = lazy(() => import("./pages/ProductoDetalle/ProductoDetalle"));
 const ServicioDetalle = lazy(() => import("./pages/ServicioDetalle/ServicioDetalle"));
+const Compro = lazy(() => import("./pages/Compro/Compro"));
+const CompraDetalle = lazy(() => import("./pages/CompraDetalle/CompraDetalle"));
 const Favoritos = lazy(() => import("./pages/Favoritos/Favoritos"));
 const VendedorDashboard = lazy(() => import("./pages/Vendedor/Dashboard/VendedorDashboard"));
 const PublicarCategoria = lazy(() => import("./pages/Vendedor/PublicarCategoria/PublicarCategoria"));
@@ -23,6 +25,8 @@ const PublicarVehiculo = lazy(() => import("./pages/Vendedor/PublicarVehiculo/Pu
 const PublicarRepuesto = lazy(() => import("./pages/Vendedor/PublicarRepuesto/PublicarRepuesto"));
 const PublicarAccesorio = lazy(() => import("./pages/Vendedor/PublicarAccesorio/PublicarAccesorio"));
 const PublicarServicio = lazy(() => import("./pages/Vendedor/PublicarServicio/PublicarServicio"));
+const PublicarCompro = lazy(() => import("./pages/Vendedor/PublicarCompro/PublicarCompro"));
+const EditarCompro = lazy(() => import("./pages/Vendedor/EditarCompro/EditarCompro"));
 const EditarVehiculo = lazy(() => import("./pages/Vendedor/EditarVehiculo/EditarVehiculo"));
 const EditarProducto = lazy(() => import("./pages/Vendedor/EditarProducto/EditarProducto"));
 const EditarServicio = lazy(() => import("./pages/Vendedor/EditarServicio/EditarServicio"));
@@ -99,6 +103,8 @@ function AppRoutes() {
         <Route path="/productos" element={<Productos />} />
         <Route path="/producto/:slug" element={<ProductoDetalle />} />
         <Route path="/servicio/:slug" element={<ServicioDetalle />} />
+        <Route path="/compro" element={<Compro />} />
+        <Route path="/compro/:id" element={<CompraDetalle />} />
         <Route path="/favoritos" element={<Favoritos />} />
         <Route path="/login" element={<Login />} />
         <Route path="/reset-password" element={<ResetPassword />} />
@@ -160,6 +166,8 @@ function AppRoutes() {
             </PrivateRoute>
           }
         />
+        <Route path="/publicar/compro" element={<PrivateRoute><PublicarCompro /></PrivateRoute>} />
+        <Route path="/editar/compro/:id" element={<PrivateRoute><EditarCompro /></PrivateRoute>} />
         <Route
           path="/editar/vehiculo/:slug"
           element={

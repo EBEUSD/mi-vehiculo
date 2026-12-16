@@ -24,6 +24,10 @@ const MESSAGES = {
   INVALID_PLAN:               "El plan elegido no es válido.",
   INVALID_FEATURED_DAYS:      "La duración del destaque no es válida.",
   ACCOUNT_BLOCKED:            "Tu cuenta está bloqueada. Contactate con soporte.",
+  VIDEO_LIMIT_EXCEEDED:       "El plan elegido no incluye videos (o tiene más de los permitidos). Borrá los videos o elegí el plan Premium.",
+  VIDEO_TOO_LONG:             "Cada video puede durar hasta 60 segundos.",
+  INVALID_VIDEO:              "El archivo no es un video válido (MP4, MOV o WEBM, hasta 50 MB).",
+  VIDEO_UPLOAD_FAILED:        "No se pudo subir el video. Intentá de nuevo.",
 };
 
 export const apiErrorMessage = (err, fallback = "Ocurrió un error. Intentá de nuevo.") =>

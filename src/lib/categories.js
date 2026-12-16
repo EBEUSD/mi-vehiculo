@@ -51,6 +51,7 @@ export const SERVICE_TYPES = [
   "Servicio de grúas y auxilio vial",
   "Transporte de vehículos y plataformas",
   "Llantería móvil",
+  "Alineación y balanceo",
   "Car audio y alarmas",
   "Polarizado y wrapping",
   "Cerrajería automotriz y llaves con chip",
@@ -58,6 +59,7 @@ export const SERVICE_TYPES = [
   "Mecánica de flotas e hidráulica pesada",
   "Llantería industrial y agrícola",
   "Soldadura industrial y torno",
+  "Otro",
 ];
 
 // serviceType que se guarda en el backend (/services): slug estable por tipo
