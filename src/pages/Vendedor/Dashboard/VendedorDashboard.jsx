@@ -1411,7 +1411,10 @@ const VendedorDashboard = () => {
         if (ignore) return;
         const mappers = [mapRowToPub, mapProductToPub, mapServiceToPub, mapWantedToPub];
         const rows = results.flatMap((r, i) =>
-          r.status === "fulfilled" ? (r.value.data || []).map(mappers[i]) : []);
+          r.status === "fulfilled"
+            // /wanted/me también devuelve los borrados
+            ? (r.value.data || []).filter((row) => row?.status !== "DELETED").map(mappers[i])
+            : []);
         if (results.every((r) => r.status !== "fulfilled")) {
           setPubsError("No se pudieron cargar las publicaciones. Revisá tu conexión.");
         }

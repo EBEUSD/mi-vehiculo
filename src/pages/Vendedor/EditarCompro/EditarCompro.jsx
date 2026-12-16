@@ -78,7 +78,7 @@ const EditarCompro = () => {
       .then((res) => {
         if (ignore) return;
         const list = Array.isArray(res.data) ? res.data : (res.data?.items || []);
-        const found = list.find((w) => String(w.id) === String(id));
+        const found = list.find((w) => String(w.id) === String(id) && w.status !== "DELETED");
         if (found) setForm(fromApi(found)); else setNotFound(true);
       })
       .catch(() => { if (!ignore) setNotFound(true); })
