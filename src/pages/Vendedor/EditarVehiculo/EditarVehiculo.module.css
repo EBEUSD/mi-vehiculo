@@ -642,11 +642,8 @@
 }
 
 @media (max-width: 768px) {
-  .layout,
-  .sidebar {
-    width: min(100% - 2rem, 1280px);
-  }
-
+  /* La columna lateral ocupa todo el ancho de la grilla (antes se le restaba el
+     margen otra vez y quedaba más angosta que las tarjetas del formulario) */
   .layout {
     grid-template-columns: 1fr;
     width: min(100% - 2rem, 1280px);
@@ -670,6 +667,20 @@
   }
 
   .topBarActions .viewBtn { display: none; }
+
+  /* Barra de arriba en celular: volver (solo la flecha) · título · Guardar.
+     Antes no entraba y "Guardar cambios" se salía de la pantalla. */
+  .topBarInner { width: calc(100% - 1.5rem); gap: 0.6rem; }
+  .backBtn { padding: 0.5rem 0.6rem; }
+  .backBtn span { display: none; }
+  .topBarTitle { gap: 0.45rem; }
+  .topBarTitle h1 {
+    font-size: 0.95rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .saveBtn { padding: 0 0.9rem; white-space: nowrap; }
 
   .imagesGrid {
     grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
