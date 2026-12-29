@@ -10,6 +10,7 @@ import { isValidPrice, parseMoney } from "../../../lib/money";
 import { isValidSvPhone, normalizeSvPhone } from "../../../lib/phone";
 import { DRAFT_KEYS, clearDraft, readDraft, revokePreviews, writeDraft } from "../../../lib/publishDrafts";
 import { revokeVideoPreviews } from "../../../lib/videos";
+import { findAttrDef } from "../../../lib/attributeDefs";
 import useSafeTimeout from "../../../hooks/useSafeTimeout";
 import useScrollTopOn from "../../../hooks/useScrollTopOn";
 import {
@@ -345,18 +346,24 @@ const PublicarVehiculo = () => {
 
       // 1. Crear el vehículo en DRAFT (solo la primera vez)
       if (!progress?.id) {
-        const applies = getVehicleCategory(formData.categoria).filters;
+        const { filters: applies, api: apiCategory } = getVehicleCategory(formData.categoria);
         const defs = { combustible: null, transmision: null, operacion: null };
+        let list = [];
         try {
           const defsRes = await api.get("/catalog/attribute-definitions");
-          const list = defsRes.data || [];
-          defs.combustible = list.find((d) => d.name?.toLowerCase().includes("combustible"))?.id ?? null;
-          defs.transmision = list.find((d) => d.name?.toLowerCase().includes("transm"))?.id ?? null;
+          list = defsRes.data || [];
+          // Cada categoría tiene sus propias definiciones (ids distintos)
+          defs.combustible = findAttrDef(list, "combustible", apiCategory)?.id ?? null;
+          defs.transmision = findAttrDef(list, "transm", apiCategory)?.id ?? null;
           // Opcional: solo se envía si el catálogo tiene el atributo "Tipo de operación"
-          defs.operacion   = list.find((d) => d.name?.toLowerCase().includes("operaci"))?.id ?? null;
+          defs.operacion   = findAttrDef(list, "operaci", apiCategory)?.id ?? null;
         } catch { /* se valida abajo */ }
 
-        if ((applies.fuel && !defs.combustible) || (applies.transmission && !defs.transmision)) {
+        // Si la categoría no tiene la definición en el catálogo (ej. Panel no tiene
+        // "Combustible"), el atributo simplemente no se envía. Solo se frena si el
+        // catálogo no cargó.
+        const hasCategoryDefs = list.some((d) => !d.category || d.category === apiCategory);
+        if (!hasCategoryDefs && (applies.fuel || applies.transmission)) {
           setPublishError("No se pudieron cargar los atributos del vehículo (combustible/transmisión). Actualizá la página e intentá de nuevo.");
           return;
         }

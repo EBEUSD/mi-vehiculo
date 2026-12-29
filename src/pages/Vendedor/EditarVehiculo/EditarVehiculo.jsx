@@ -15,6 +15,7 @@ import { apiErrorMessage, errorCode, publishItem } from "../../../lib/publishing
 import LocationSelect from "../shared/LocationSelect/LocationSelect";
 import VideoUploader from "../../../components/VideoUploader/VideoUploader";
 import { normalizeVideoList } from "../../../lib/videos";
+import { findAttrDef } from "../../../lib/attributeDefs";
 import { usePricing } from "../../../lib/pricing";
 import styles from "./EditarVehiculo.module.css";
 
@@ -45,12 +46,8 @@ const OTHER_STATUS = {
 };
 
 /* ── Map API → form state ──────────────────── */
-const fromApi = (v, attrDefs) => {
-  const combustibleDef = attrDefs.find((d) => d.name?.toLowerCase().includes("combustible"));
-  const transmisionDef = attrDefs.find((d) => d.name?.toLowerCase().includes("transm"));
-  // Igual que al publicar: la operación se guarda como atributo "Tipo de operación"
-  // si el catálogo del back lo tiene; si no existe, el campo no se muestra.
-  const operacionDef   = attrDefs.find((d) => d.name?.toLowerCase().includes("operaci"));
+// Las definiciones de atributos se eligen al guardar, según la categoría elegida.
+const fromApi = (v) => {
   return {
     vehicleId:         v.id,
     plan:              v.plan || null,
@@ -79,11 +76,7 @@ const fromApi = (v, attrDefs) => {
     ciudad:            v.city?.name                || "",
     combustible:       v.attributes?.find((a) => a.definition?.name?.toLowerCase().includes("combustible"))?.value || "Gasolina",
     transmision:       v.attributes?.find((a) => a.definition?.name?.toLowerCase().includes("transm"))?.value || "Manual",
-    // Sin definición en el catálogo → el atributo no se envía
-    combustibleDefId:  combustibleDef?.id ?? null,
-    transmisionDefId:  transmisionDef?.id ?? null,
     operacion:         v.attributes?.find((a) => a.definition?.name?.toLowerCase().includes("operaci"))?.value || "Venta",
-    operacionDefId:    operacionDef?.id ?? null,
     status:            v.status || "ACTIVE",
     images:            v.images || [],
   };
@@ -120,6 +113,7 @@ const EditarVehiculo = () => {
   const [notFound, setNotFound] = useState(false);
   const [form, setForm]         = useState(null);
   const [brands, setBrands]     = useState([]);
+  const [attrDefs, setAttrDefs] = useState([]);
   // Modelos guardados junto a la marca que los pidió
   const [modelsState, setModelsState] = useState({ brandId: null, list: [] });
   const [saving, setSaving]     = useState(false);
@@ -141,7 +135,8 @@ const EditarVehiculo = () => {
     ])
       .then(([vehicleRes, defsRes, brandsRes]) => {
         if (ignore) return;
-        const loaded = fromApi(vehicleRes.data, defsRes.data || []);
+        const loaded = fromApi(vehicleRes.data);
+        setAttrDefs(defsRes.data || []);
         setForm(loaded);
         setBrands(brandsRes.data || []);
         if (!vehicleRes.data?.videos) {
@@ -230,10 +225,11 @@ const EditarVehiculo = () => {
         description:        form.descripcion || undefined,
         contactPhone:       normalizeSvPhone(form.phone),
         cityId:             Number(form.cityId) > 0 ? Number(form.cityId) : undefined,
+        // Definiciones de la categoría que se guarda (puede haber cambiado)
         attributes: [
-          { definitionId: form.combustibleDefId, value: form.combustible },
-          { definitionId: form.transmisionDefId, value: form.transmision },
-          { definitionId: form.operacionDefId,   value: form.operacion },
+          { definitionId: findAttrDef(attrDefs, "combustible", form.categoria)?.id, value: form.combustible },
+          { definitionId: findAttrDef(attrDefs, "transm", form.categoria)?.id,      value: form.transmision },
+          { definitionId: findAttrDef(attrDefs, "operaci", form.categoria)?.id,     value: form.operacion },
         ].filter((a) => a.definitionId && a.value),
       });
       setSaved(true);
@@ -465,7 +461,8 @@ const EditarVehiculo = () => {
                   </div>
                 </Field>
 
-                {form.operacionDefId && (
+                {/* Solo si el catálogo tiene "Tipo de operación" para esta categoría */}
+                {findAttrDef(attrDefs, "operaci", form.categoria) && (
                   <Field label="Tipo de operación">
                     <select name="operacion" value={form.operacion} onChange={handleChange}>
                       {OPERATION_TYPES.filter((op) => op !== "Compra").map((op) => (
