@@ -8,7 +8,7 @@ import styles from "./FotosStep.module.css";
 const FREE_PLAN = PLANS.find((p) => p.precio === null);
 const PAID_PLANS = PLANS.filter((p) => p.precio !== null);
 
-const FotosStep = ({ formData, onChange }) => {
+const FotosStep = ({ formData, onChange, minPhotos = 1 }) => {
   const fileInputRef    = useRef(null);
   const replaceInputRef = useRef(null);
   const [selectedPhoto, setSelectedPhoto] = useState(null);
@@ -162,12 +162,14 @@ const FotosStep = ({ formData, onChange }) => {
 
       {localError && <p className={styles.photoError}>{localError}</p>}
 
-      <div className={`${styles.photoRequirement} ${ready >= 1 ? styles.photoRequirementDone : ""}`}>
+      <div className={`${styles.photoRequirement} ${ready >= minPhotos ? styles.photoRequirementDone : ""}`}>
         <Check size={16} />
         <span>
-          {ready >= 1
+          {ready >= minPhotos
             ? `${ready} foto${ready > 1 ? "s" : ""} lista${ready > 1 ? "s" : ""} · se suben al publicar`
-            : "Subí al menos 1 foto para continuar"}
+            : minPhotos === 1
+              ? "Subí al menos 1 foto para continuar"
+              : `Subí al menos ${minPhotos} fotos para continuar${ready ? ` (te falta${minPhotos - ready > 1 ? "n" : ""} ${minPhotos - ready})` : ""}`}
         </span>
       </div>
 

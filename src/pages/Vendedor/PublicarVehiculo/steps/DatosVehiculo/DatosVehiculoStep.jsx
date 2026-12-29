@@ -5,6 +5,10 @@ import { getPopularModels } from "../../../../../lib/vehicleBrands";
 import { getVehicleCategory, OPERATION_TYPES } from "../../../../../lib/categories";
 import SearchableSelect from "../../../../../components/SearchableSelect/SearchableSelect";
 import FotosStep from "../Fotos/FotosStep";
+import VideoUploader from "../../../../../components/VideoUploader/VideoUploader";
+import { usePricing } from "../../../../../lib/pricing";
+import { revokeVideoPreviews } from "../../../../../lib/videos";
+import { formatUSD } from "../../../../../lib/money";
 import styles from "./DatosVehiculoStep.module.css";
 
 const CY = new Date().getFullYear();
@@ -36,6 +40,20 @@ const DatosVehiculoStep = ({ formData, onChange }) => {
   const [snapshot,      setSnapshot]      = useState(null);
 
   const setValue = (name, value) => onChange({ target: { name, value } });
+
+  // Videos: solo el plan Premium. La casilla deja elegirlo acá para cargar el video junto
+  // con las fotos; es el mismo plan que se ve (y se puede cambiar) en el paso 3.
+  const { plans } = usePricing();
+  const premium   = plans.find((p) => p.id === "premium");
+  const maxVideos = premium?.videos || 0;
+  const wantsPremium = formData.plan === "premium";
+  const setVideos = (value) => setValue("videos", value);
+  const togglePremium = (checked) => {
+    if (checked) { setValue("plan", "premium"); return; }
+    setValue("plan", "");
+    revokeVideoPreviews(formData.videos || []);
+    setVideos([]);
+  };
 
   // Load brands on mount
   useEffect(() => {
@@ -474,7 +492,41 @@ const DatosVehiculoStep = ({ formData, onChange }) => {
             Subí al menos 4 fotos, en este orden: frente (la principal), lateral, trasera e interior.
             Los avisos con más fotos reciben hasta 3× más consultas.
           </p>
-          <FotosStep formData={formData} onChange={onChange} />
+          <FotosStep formData={formData} onChange={onChange} minPhotos={4} />
+
+          {maxVideos > 0 && (
+            <div className={styles.premiumBox}>
+              <label className={styles.premiumCheck}>
+                <input
+                  type="checkbox"
+                  checked={wantsPremium}
+                  onChange={(e) => togglePremium(e.target.checked)}
+                />
+                <span>
+                  Voy a contratar el plan <strong>Premium</strong>
+                  {premium?.precio ? ` (${formatUSD(premium.precio)})` : ""}, que permite subir
+                  {maxVideos === 1 ? " 1 video" : ` hasta ${maxVideos} videos`}.
+                </span>
+              </label>
+              {wantsPremium && (
+                <div className={styles.premiumVideos}>
+                  <VideoUploader
+                    videos={formData.videos || []}
+                    max={maxVideos}
+                    title="Videos del vehículo (Premium)"
+                    onAdd={(files) => setVideos([
+                      ...(formData.videos || []),
+                      ...files.map((file) => ({ file, preview: URL.createObjectURL(file) })),
+                    ])}
+                    onRemove={(v) => {
+                      revokeVideoPreviews([v]);
+                      setVideos((formData.videos || []).filter((x) => x !== v));
+                    }}
+                  />
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
     </div>

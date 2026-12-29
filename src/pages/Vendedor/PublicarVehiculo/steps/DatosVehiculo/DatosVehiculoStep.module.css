@@ -354,6 +354,37 @@
   margin: 0 0 16px;
 }
 
+/* Casilla "Voy a contratar Premium" (habilita los videos) */
+.premiumBox {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1.5px solid #e2eaf6;
+  border-radius: 12px;
+  background: #f6f9ff;
+}
+
+.premiumCheck {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f1f44;
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+.premiumCheck input {
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  flex-shrink: 0;
+  accent-color: #1a6eff;
+  cursor: pointer;
+}
+
+.premiumVideos { margin-top: 14px; }
+
 /* ── Responsive ── */
 @media (max-width: 820px) {
   .flow    { padding: 16px 14px; gap: 10px; }
