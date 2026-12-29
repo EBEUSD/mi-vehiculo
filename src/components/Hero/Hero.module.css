@@ -46,6 +46,7 @@
   color: #f7c548;
   font-size: 0.78rem;
   font-weight: 700;
+  line-height: 1.4;
 }
 
 .content h1 {
@@ -62,6 +63,12 @@
   color: rgba(255, 255, 255, 0.85);
   font-size: 1.02rem;
   line-height: 1.6;
+}
+
+.content p.lead {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #fff;
 }
 
 .content p.slogan {

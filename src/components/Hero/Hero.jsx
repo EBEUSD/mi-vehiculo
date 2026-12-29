@@ -21,14 +21,11 @@ const Hero = () => {
 
       <div className={styles.container}>
         <div className={styles.content}>
-          <span className={styles.badge}>Comprá · Vendé · Alquilá · Permutá</span>
-          <h1>La plataforma integral de vehículos en El Salvador</h1>
-          <p>
-            Comprá, vendé, alquilá, permutá y ofrecé o contratá tu servicio para
-            cualquier tipo de vehículo: desde una bicicleta hasta un carro, bus,
-            camión, acuáticos, maquinaria o aeronaves. También repuestos y
-            accesorios. ¡Sí! Todo en un solo lugar.
-          </p>
+          <span className={styles.badge}>
+            Comprá · Vendé · Alquilá · Cambiá · Servicios · Repuestos y Accesorios
+          </span>
+          <h1>La Plataforma Integral de Vehículos en El Salvador</h1>
+          <p className={styles.lead}>Todo tipo de vehículos en un solo lugar.</p>
           <p className={styles.slogan}>
             “Si se mueve, trabaja o te lleva a donde necesitás ir, está en{" "}
             <strong>mivehiculosv.com</strong>”

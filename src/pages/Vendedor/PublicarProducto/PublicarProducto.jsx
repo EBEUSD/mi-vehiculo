@@ -31,6 +31,9 @@ import styles from "../PublicarVehiculo/PublicarVehiculo.module.css";
 // extraInitial, labels { topbar, pageTitle, kicker, question, nameRequired },
 // renderDatos(formData, onChange).
 
+// ProductCategory raíz de cada tipo (GET /products/categories): 1 = Repuestos, 2 = Accesorios
+const ROOT_CATEGORY = { repuesto: 1, accesorio: 2 };
+
 const baseInitial = {
   categoryId: null, condicion: "Nuevo",
   descripcionItem: "", cantidad: "1",
@@ -95,11 +98,17 @@ const PublicarProducto = ({ config }) => {
   useEffect(() => {
     let ignore = false;
     api.get("/products/categories").then((r) => {
-      const cats = r.data || [];
+      // El back devuelve el árbol entero: las raíces (Repuestos, Accesorios) y las hojas de
+      // las dos. Se muestran solo las del tipo que se publica (si no, "Otro" salía dos veces).
+      const all = r.data || [];
+      const root = ROOT_CATEGORY[itemType];
+      const own = all.filter((c) => c.parentId === root);
+      const cats = (own.length ? own : all.filter((c) => c.parentId != null))
+        .sort((a, b) => (a.name === "Otro") - (b.name === "Otro")); // "Otro" al final
       if (!ignore && cats.length) { setCategories(cats); setUsingFallback(false); }
     }).catch(() => {});
     return () => { ignore = true; };
-  }, []);
+  }, [itemType]);
 
   // Liberar vistas previas de fotos al salir de la página
   useEffect(() => { fotosRef.current = formData.fotos || []; }, [formData.fotos]);

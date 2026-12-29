@@ -15,7 +15,9 @@ const MIN_SEARCH    = 2;    // largo mínimo para buscar en el servidor
 
 const sellerName = (name) => (name && !name.includes("@") ? name : "");
 
-const ACCESORIOS_ROOT_ID = 2; // ProductCategory: 1 = Repuestos, 2 = Accesorios
+// ProductCategory raíz de cada pestaña: 1 = Repuestos, 2 = Accesorios
+const ROOT_ID = { repuestos: 1, accesorios: 2 };
+const ACCESORIOS_ROOT_ID = ROOT_ID.accesorios;
 
 // `parentOf`: id de categoría → id de la raíz (de /products/categories)
 const mapProduct = (p, parentOf) => {
@@ -30,6 +32,7 @@ const mapProduct = (p, parentOf) => {
     currency:  p.currency || "USD",
     condition: p.condition,
     category:  p.category?.name || "",
+    categoryId: catId != null ? Number(catId) : null,
     tab:       Number(root) === ACCESORIOS_ROOT_ID ? "accesorios" : "repuestos",
     seller:    sellerName(p.seller?.fullName),
     image:     primaryImage(p.images),
@@ -63,13 +66,17 @@ const TAB_TITLES = {
 };
 
 // Árbol de categorías (se pide una vez): sin él, todo cae en Repuestos
-let parentMapPromise = null;
-const getParentMap = () => {
-  parentMapPromise ||= api.get("/products/categories")
-    .then((r) => new Map((r.data || []).map((c) => [c.id, c.parentId ?? c.id])))
-    .catch(() => { parentMapPromise = null; return new Map(); });
-  return parentMapPromise;
+let categoriesPromise = null;
+const getCategories = () => {
+  categoriesPromise ||= api.get("/products/categories")
+    .then((r) => r.data || [])
+    .catch(() => { categoriesPromise = null; return []; });
+  return categoriesPromise;
 };
+// "Otro" al final (el back las manda en orden alfabético)
+const otherLast = (list) => [...list].sort((a, b) => (a.name === "Otro") - (b.name === "Otro"));
+const getParentMap = () =>
+  getCategories().then((list) => new Map(list.map((c) => [c.id, c.parentId ?? c.id])));
 
 /* La búsqueda (`q`) la hace el servidor; la API no filtra por grupo de categorías,
    así que se recorren las páginas del listado y las pestañas se aplican acá. */
@@ -108,6 +115,13 @@ const Productos = () => {
   const [reloadTick, setReloadTick] = useState(0);
   const [search, setSearch] = useState("");
   const [debounced, setDebounced] = useState("");
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => {
+    let ignore = false;
+    getCategories().then((list) => { if (!ignore) setCategories(list); });
+    return () => { ignore = true; };
+  }, []);
 
   const tipoRaw = searchParams.get("tipo") || "todos";
   const tipo    = TABS.some((t) => t.key === tipoRaw) ? tipoRaw : "todos";
@@ -117,7 +131,18 @@ const Productos = () => {
   const serviceRaw   = searchParams.get("serviceType") || "";
   const serviceType  = SERVICE_TYPE_OPTIONS.some((o) => o.value === serviceRaw) ? serviceRaw : "";
 
+  // Categorías de la pestaña (solo Repuestos y Accesorios)
+  const tabCategories = ROOT_ID[tipo] ? otherLast(categories.filter((c) => c.parentId === ROOT_ID[tipo])) : [];
+  const catRaw = Number(searchParams.get("cat"));
+  const cat    = tabCategories.some((c) => c.id === catRaw) ? catRaw : null;
+
   const setTipo = (t) => setSearchParams(t === "todos" ? {} : { tipo: t }, { replace: true });
+  const setCat = (id) => {
+    const next = new URLSearchParams(searchParams);
+    if (id) next.set("cat", String(id)); else next.delete("cat");
+    next.delete("page");
+    setSearchParams(next, { replace: true });
+  };
   const setPage = (p) => {
     const next = new URLSearchParams(searchParams);
     next.set("page", String(p));
@@ -160,8 +185,8 @@ const Productos = () => {
 
   const filtered = useMemo(() => {
     if (isServicios) return result.items;
-    return result.items.filter((p) => tipo === "todos" || p.tab === tipo);
-  }, [result.items, tipo, isServicios]);
+    return result.items.filter((p) => (tipo === "todos" || p.tab === tipo) && (!cat || p.categoryId === cat));
+  }, [result.items, tipo, isServicios, cat]);
 
   const totalPages  = isServicios ? result.totalPages : Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
@@ -239,6 +264,30 @@ const Productos = () => {
               </button>
             ))}
           </div>
+
+          {tabCategories.length > 0 && (
+            <div className={styles.catChips} role="group" aria-label="Categorías">
+              <button
+                type="button"
+                className={`${styles.catChip} ${!cat ? styles.catChipActive : ""}`}
+                aria-pressed={!cat}
+                onClick={() => setCat(null)}
+              >
+                Todas
+              </button>
+              {tabCategories.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  className={`${styles.catChip} ${cat === c.id ? styles.catChipActive : ""}`}
+                  aria-pressed={cat === c.id}
+                  onClick={() => setCat(cat === c.id ? null : c.id)}
+                >
+                  {c.name}
+                </button>
+              ))}
+            </div>
+          )}
 
           {loading ? (
             <p className={styles.msg} role="status">Cargando {noun}s…</p>
