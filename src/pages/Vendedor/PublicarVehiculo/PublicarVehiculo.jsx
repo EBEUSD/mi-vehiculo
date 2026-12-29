@@ -112,6 +112,8 @@ const validators = {
   },
 };
 
+const REQUIRED_PHOTOS = 4;
+
 const isCustomId = (id) => id === "OTRA" || id === "OTRO" || String(id).startsWith("__static__");
 
 const PublicarVehiculo = () => {
@@ -196,8 +198,10 @@ const PublicarVehiculo = () => {
       if (formData.condicion === "Nuevo" || !getVehicleCategory(formData.categoria).filters.km) {
         delete stepErrors.kilometraje;
       }
-      if (!(formData.fotos || []).length) {
-        stepErrors.fotos = "Subí al menos 1 foto para continuar.";
+      // El backend exige frente, lateral, trasera e interior para publicar
+      // (si ya se subieron en un intento anterior, no hace falta volver a cargarlas)
+      if (!created?.photosUploaded && (formData.fotos || []).length < REQUIRED_PHOTOS) {
+        stepErrors.fotos = `Subí al menos ${REQUIRED_PHOTOS} fotos: frente (la principal), lateral, trasera e interior.`;
       }
     }
 
@@ -360,20 +364,32 @@ const PublicarVehiculo = () => {
         rememberCreated(progress);
       }
 
-      // 2. Subir fotos (el backend las sube a Cloudinary); la principal va primero
-      if (!progress.photosUploaded) {
-        const PHOTO_CATS = ["FRENTE", "LATERAL", "TRASERA", "INTERIOR"];
-        const photos = (formData.fotos || [])
-          .filter((p) => p.file)
-          .sort((a, b) => Number(b.isMain) - Number(a.isMain));
-        if (photos.length) {
-          const fd = new FormData();
-          photos.forEach((photo, idx) => {
-            fd.append(PHOTO_CATS[idx] || `EXTRA_${idx}`, photo.file);
-          });
-          await api.upload(`/vehicles/${progress.id}/images`, fd);
-        }
-        progress = { ...progress, photosUploaded: true };
+      // 2. Subir fotos (el backend las sube a Cloudinary); la principal va primero.
+      // En un reintento se suben solo las que se agregaron después (si no, el checkout
+      // seguía diciendo "Faltan fotos obligatorias" aunque el vendedor ya las hubiera cargado).
+      const PHOTO_CATS = ["FRENTE", "LATERAL", "TRASERA", "INTERIOR"];
+      const photos = (formData.fotos || [])
+        .filter((p) => p.file)
+        .sort((a, b) => Number(b.isMain) - Number(a.isMain));
+      // Intentos viejos sin la lista de ids: se respeta photosUploaded para no duplicar
+      const legacyDone = progress.photosUploaded && !progress.uploadedPhotoIds;
+      const uploadedIds = new Set(progress.uploadedPhotoIds || []);
+      const pendingPhotos = legacyDone
+        ? []
+        : photos.map((photo, idx) => ({ photo, idx })).filter(({ photo }) => !uploadedIds.has(photo.id));
+      if (pendingPhotos.length) {
+        const fd = new FormData();
+        pendingPhotos.forEach(({ photo, idx }) => {
+          fd.append(PHOTO_CATS[idx] || `EXTRA_${idx}`, photo.file);
+        });
+        await api.upload(`/vehicles/${progress.id}/images`, fd);
+      }
+      if (!legacyDone) {
+        progress = {
+          ...progress,
+          photosUploaded: true,
+          uploadedPhotoIds: [...uploadedIds, ...pendingPhotos.map(({ photo }) => photo.id)],
+        };
         rememberCreated(progress);
       }
 

@@ -471,7 +471,8 @@ const DatosVehiculoStep = ({ formData, onChange }) => {
         <div className={`${styles.fotosSection} ${styles.fadeIn}`}>
           <h3 className={styles.fotosTitle}>Fotos del vehículo</h3>
           <p className={styles.fotosDesc}>
-            Subí al menos 1 foto. Los avisos con más fotos reciben hasta 3× más consultas.
+            Subí al menos 4 fotos, en este orden: frente (la principal), lateral, trasera e interior.
+            Los avisos con más fotos reciben hasta 3× más consultas.
           </p>
           <FotosStep formData={formData} onChange={onChange} />
         </div>
