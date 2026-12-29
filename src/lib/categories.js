@@ -69,7 +69,8 @@ export const SERVICE_TYPE_OPTIONS = SERVICE_TYPES.map((label) => ({ value: slugi
 export const serviceTypeLabel = (slug) =>
   SERVICE_TYPE_OPTIONS.find((o) => o.value === slug)?.label || "Servicio";
 
-export const OPERATION_TYPES = ["Venta", "Compra", "Alquiler", "Leasing", "Permuta", "Servicios"];
+// Sin "Servicios": los servicios se publican en su propia categoría (pedido de Juan)
+export const OPERATION_TYPES = ["Venta", "Compra", "Alquiler", "Leasing", "Permuta"];
 
 export const SELLER_TYPES = ["Particular", "Agencia/Lote", "Importado"];
 

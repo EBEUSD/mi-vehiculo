@@ -11,6 +11,7 @@ import { isValidSvPhone, normalizeSvPhone } from "../../../lib/phone";
 import { DRAFT_KEYS, clearDraft, readDraft, revokePreviews, writeDraft } from "../../../lib/publishDrafts";
 import { revokeVideoPreviews } from "../../../lib/videos";
 import useSafeTimeout from "../../../hooks/useSafeTimeout";
+import useScrollTopOn from "../../../hooks/useScrollTopOn";
 import {
   AlertCircle, ArrowLeft, ArrowRight, Check, CheckCircle,
   ChevronRight, Save,
@@ -123,6 +124,7 @@ const PublicarVehiculo = () => {
   const later = useSafeTimeout();
 
   const [currentStep, setCurrentStep] = useState(getInitialStep);
+  useScrollTopOn(currentStep);
   const [formData, setFormData]     = useState(getInitialDraft);
   const [created, setCreated]       = useState(getInitialCreated);
   const [errors, setErrors]         = useState({});

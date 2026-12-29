@@ -13,6 +13,7 @@ import { isValidSvPhone, normalizeSvPhone } from "../../../lib/phone";
 import { SERVICE_TYPE_OPTIONS, serviceTypeLabel } from "../../../lib/categories";
 import { DRAFT_KEYS, clearDraft, readDraft, revokePreviews, writeDraft } from "../../../lib/publishDrafts";
 import useSafeTimeout from "../../../hooks/useSafeTimeout";
+import useScrollTopOn from "../../../hooks/useScrollTopOn";
 import PublicarTopbar from "../PublicarVehiculo/components/PublicarTopbar";
 import PublicarStepper from "../PublicarVehiculo/components/PublicarStepper";
 import PublicarSidebar from "../PublicarVehiculo/components/PublicarSidebar";
@@ -94,6 +95,7 @@ const PublicarServicio = () => {
   const later = useSafeTimeout();
 
   const [currentStep, setCurrentStep] = useState(() => (readDraft(DRAFT_KEY)?.formData?.serviceType ? 1 : 0));
+  useScrollTopOn(currentStep);
   const [formData, setFormData] = useState(() => {
     const d = readDraft(DRAFT_KEY)?.formData;
     return d ? { ...initialForm, ...d, fotos: [] } : initialForm;

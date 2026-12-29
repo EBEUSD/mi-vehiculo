@@ -15,6 +15,7 @@ import { conditionLabel, validateWanted, wantedCategoryLabel, wantedPayload } fr
 import { DRAFT_KEYS, clearDraft, readDraft, revokePreviews, writeDraft } from "../../../lib/publishDrafts";
 import { needsIdentity } from "../../../lib/identity";
 import useSafeTimeout from "../../../hooks/useSafeTimeout";
+import useScrollTopOn from "../../../hooks/useScrollTopOn";
 import PublicarTopbar from "../PublicarVehiculo/components/PublicarTopbar";
 import PublicarStepper from "../PublicarVehiculo/components/PublicarStepper";
 import PublicarSidebar from "../PublicarVehiculo/components/PublicarSidebar";
@@ -87,6 +88,7 @@ const PublicarCompro = () => {
   const fileRef = useRef(null);
 
   const [currentStep, setCurrentStep] = useState(() => (readDraft(DRAFT_KEY)?.formData?.vehicleCategory ? 1 : 0));
+  useScrollTopOn(currentStep);
   const [formData, setFormData] = useState(() => {
     const d = readDraft(DRAFT_KEY)?.formData;
     return d ? { ...initialForm, ...d, fotos: [] } : initialForm;

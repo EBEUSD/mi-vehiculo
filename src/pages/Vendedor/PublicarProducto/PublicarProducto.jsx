@@ -13,6 +13,7 @@ import { isValidPrice, parseMoney } from "../../../lib/money";
 import { isValidSvPhone, normalizeSvPhone } from "../../../lib/phone";
 import { clearDraft, readDraft, revokePreviews, writeDraft } from "../../../lib/publishDrafts";
 import useSafeTimeout from "../../../hooks/useSafeTimeout";
+import useScrollTopOn from "../../../hooks/useScrollTopOn";
 import PublicarTopbar from "../PublicarVehiculo/components/PublicarTopbar";
 import PublicarStepper from "../PublicarVehiculo/components/PublicarStepper";
 import PublicarSidebar from "../PublicarVehiculo/components/PublicarSidebar";
@@ -84,8 +85,9 @@ const PublicarProducto = ({ config }) => {
     const d = readDraft(draftKey)?.formData;
     return d ? { ...initialForm, ...d, fotos: [] } : initialForm;
   });
+  useScrollTopOn(currentStep);
   // Publicación ya creada en un intento anterior: { id, photosUploaded }
-  const [created, setCreated]           = useState(() => readDraft(draftKey)?.created || null);
+  const [created, setCreated]          = useState(() => readDraft(draftKey)?.created || null);
   const [errors, setErrors]             = useState({});
   const [draftMessage, setDraftMessage] = useState("");
   const [publishing, setPublishing]     = useState(false);
