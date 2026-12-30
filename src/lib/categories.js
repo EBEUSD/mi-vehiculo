@@ -40,6 +40,7 @@ export const SERVICE_TYPES = [
   "Talleres de marca y especializados",
   "Mantenimiento preventivo (cambio de aceite y filtros)",
   "Aire acondicionado automotriz",
+  "Electricidad y electrónica automotriz",
   "Detailing y tratamientos de pintura",
   "Limpieza de tapicería",
   "CarWash",
