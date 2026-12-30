@@ -41,6 +41,6 @@
 
 @media (max-width: 768px) {
   .heroTitle { font-size: 26px; }
-  .pair, .valuesGrid { grid-template-columns: 1fr; }
+  .pair, .valuesGrid { grid-template-columns: minmax(0, 1fr); }
   .card { padding: 22px; }
 }

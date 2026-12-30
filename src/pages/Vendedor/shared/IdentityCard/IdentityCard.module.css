@@ -129,7 +129,7 @@
   }
 
   .grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .saveBtn {
@@ -180,6 +180,6 @@
 
 @media (max-width: 420px) {
   .typeGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

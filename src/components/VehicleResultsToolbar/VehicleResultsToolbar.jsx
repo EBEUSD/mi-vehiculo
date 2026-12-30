@@ -29,7 +29,7 @@ const VehicleResultsToolbar = ({
 
       <div className={styles.bar}>
         <p>
-          Mostrando {start} - {end} de {total.toLocaleString("en-US")} resultados
+          Mostrando {start} - {end} de {total.toLocaleString("en-US")} {total === 1 ? "resultado" : "resultados"}
         </p>
 
         <div className={styles.sort}>

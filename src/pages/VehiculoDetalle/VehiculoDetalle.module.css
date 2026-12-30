@@ -542,7 +542,7 @@
 
 @media (max-width: 1100px) {
   .topSection {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .sidebar {
@@ -601,11 +601,11 @@
   }
 
   .detailsGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .sellerButtons {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .similarHeader {

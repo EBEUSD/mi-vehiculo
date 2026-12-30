@@ -135,7 +135,7 @@ const Terminos = () => {
         <div className={styles.shell}>
           {/* Breadcrumb */}
           <nav className={styles.breadcrumb} aria-label="breadcrumb">
-            <Link to="/"><Home size={14} /></Link>
+            <Link to="/" aria-label="Inicio"><Home size={14} /></Link>
             <ChevronRight size={12} />
             <span>Términos y condiciones</span>
           </nav>

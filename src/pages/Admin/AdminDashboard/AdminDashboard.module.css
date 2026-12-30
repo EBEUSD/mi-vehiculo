@@ -331,6 +331,12 @@
 /* =========================
    TABLE
 ========================= */
+/* La tabla puede ser más ancha que la tarjeta: se desliza adentro */
+.tableWrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;
@@ -449,6 +455,10 @@
   align-items: center;
   gap: 4px;
 }
+
+/* En una celda no puede ser flex: desarma las columnas de la tabla */
+.table td.muted { display: table-cell; min-width: 110px; }
+.table td.muted svg { vertical-align: -2px; }
 
 .empty {
   text-align: center;
@@ -583,7 +593,7 @@
 @media (max-width: 1200px) {
   /* minmax(0, …): una palabra larga no puede ensanchar la columna */
   .statsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .twoCol    { grid-template-columns: 1fr; }
+  .twoCol    { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 860px) {
@@ -685,7 +695,7 @@
 }
 
 @media (max-width: 520px) {
-  .twoCol    { grid-template-columns: 1fr; }
+  .twoCol    { grid-template-columns: minmax(0, 1fr); }
   .content   { padding: 12px; }
 
   .searchBox { min-width: 0; width: 100%; }
@@ -693,13 +703,6 @@
   .panelHead { flex-direction: column; align-items: flex-start; gap: 10px; }
 
   /* Se desliza solo la tabla; el título, el buscador y los filtros quedan fijos */
-  .table {
-    display: block;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    font-size: 12.5px;
-  }
-
   /* Tarjetas de resumen más compactas para que entren dos por fila */
   .statsGrid { gap: 10px; }
   .statCard  { padding: 14px 12px; gap: 10px; }
@@ -788,6 +791,9 @@
   gap: 16px;
 }
 
+/* El cuerpo tiene scroll: sin esto las secciones se aplastaban para entrar */
+.drawerBody > * { flex-shrink: 0; }
+
 .drawerProfile {
   display: flex;
   align-items: center;
@@ -848,7 +854,7 @@
 
 .drawerGrid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .drawerField {
@@ -874,7 +880,7 @@
 }
 
 .drawerFieldValue {
-  display: block;
+  display: block; overflow-wrap: anywhere;
   font-size: 13px;
   font-weight: 600;
   color: #0f172a;

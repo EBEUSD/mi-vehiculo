@@ -229,7 +229,7 @@
 @media (max-width: 860px) {
   .heroTitle { font-size: 28px; }
   .heroIllustration { display: none; }
-  .layout { grid-template-columns: 1fr; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; }
   .sidebarCard { padding: 16px 12px; }
   .catNav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }

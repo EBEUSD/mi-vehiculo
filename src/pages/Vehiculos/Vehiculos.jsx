@@ -10,7 +10,7 @@ import { api } from "../../lib/api";
 import { catalogCache } from "../../lib/catalogCache";
 import { findVehicleCategory, DEPARTAMENTOS, VEHICLE_CATEGORIES } from "../../lib/categories";
 import { getPopularModels, mergeNames } from "../../lib/vehicleBrands";
-import { attrValue, formatNumber, formatUSD, mapVehicleCard } from "../../lib/vehicleImage";
+import { formatNumber, formatUSD, mapVehicleCard } from "../../lib/vehicleImage";
 import { findAttrDef } from "../../lib/attributeDefs";
 import styles from "./Vehiculos.module.css";
 
@@ -186,8 +186,8 @@ const Vehiculos = () => {
     }
 
     // Atributos dinámicos: attributes[definitionId]=valor. Cada categoría tiene
-    // su propia definición (ids distintos): con categoría elegida se filtra en el
-    // servidor; sin categoría, sobre las filas de la página por el valor.
+    // su propia definición (ids distintos) y el listado no trae los atributos:
+    // sin categoría elegida no hay forma de filtrar y se avisa.
     [
       ["fuel", "combustible", "Combustible"],
       ["transmission", "transm", "Transmisión"],
@@ -195,7 +195,7 @@ const Vehiculos = () => {
     ].forEach(([key, match, label]) => {
       if (!filters[key]) return;
       if (!category?.api) {
-        client.push({ label, test: (r) => norm(attrValue(r, match)) === norm(filters[key]) });
+        ignored.push(`${label} (elegí primero un tipo de vehículo)`);
         return;
       }
       if (!lookups.ready) { waiting = true; return; }
@@ -403,8 +403,8 @@ const Vehiculos = () => {
     : loadError
       ? ""
       : partial
-        ? `${formatNumber(displayListings.length)} resultados en esta página`
-        : `${formatNumber(serverTotal)} resultados encontrados`;
+        ? `${formatNumber(displayListings.length)} ${displayListings.length === 1 ? "resultado" : "resultados"} en esta página`
+        : `${formatNumber(serverTotal)} ${serverTotal === 1 ? "resultado encontrado" : "resultados encontrados"}`;
 
   return (
     <div className={styles.page}>

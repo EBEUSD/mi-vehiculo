@@ -40,7 +40,8 @@ export const SERVICE_TYPES = [
   "Talleres de marca y especializados",
   "Mantenimiento preventivo (cambio de aceite y filtros)",
   "Aire acondicionado automotriz",
-  "Electricidad y electrónica automotriz",
+  // TODO: "Electricidad y electrónica automotriz". El back todavía rechaza ese tipo (422):
+  // agregarlo cuando acepte serviceType "electricidad-y-electronica-automotriz".
   "Detailing y tratamientos de pintura",
   "Limpieza de tapicería",
   "CarWash",

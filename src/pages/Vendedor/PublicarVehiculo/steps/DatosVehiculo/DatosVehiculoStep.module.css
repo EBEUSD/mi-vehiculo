@@ -388,6 +388,6 @@
 /* ── Responsive ── */
 @media (max-width: 820px) {
   .flow    { padding: 16px 14px; gap: 10px; }
-  .twoCol  { grid-template-columns: 1fr; }
+  .twoCol  { grid-template-columns: minmax(0, 1fr); }
   .condKmRow .field:last-child { max-width: 100%; }
 }

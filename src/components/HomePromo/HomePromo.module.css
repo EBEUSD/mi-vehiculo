@@ -213,7 +213,7 @@
 
   .howItWorks { padding: 3rem 0 2.5rem; }
 
-  .stepsGrid { grid-template-columns: 1fr; gap: 0.6rem; }
+  .stepsGrid { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
 
   /* Pasos compactos: ícono a la izquierda, texto a la derecha */
   .stepCard {

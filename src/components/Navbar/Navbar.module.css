@@ -20,7 +20,7 @@
 .topBar .container {
   min-height: 74px;
   display: grid;
-  grid-template-columns: auto minmax(260px, 420px) auto;
+  grid-template-columns: auto minmax(200px, 420px) max-content;
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;

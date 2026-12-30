@@ -131,7 +131,7 @@ const SearchFilters = () => {
 
         <div className={styles.field}>
           <label>Operación</label>
-          <select value={form.operation} onChange={(e) => set("operation", e.target.value)}>
+          <select aria-label="Operación" value={form.operation} onChange={(e) => set("operation", e.target.value)}>
             <option value="">Todas</option>
             {OPERATION_TYPES.map((op) => <option key={op} value={op}>{op}</option>)}
           </select>
@@ -161,6 +161,7 @@ const SearchFilters = () => {
               type="number"
               inputMode="numeric"
               placeholder="Sin límite"
+              aria-label="Precio máximo en dólares"
               value={form.priceMax}
               onChange={(e) => set("priceMax", e.target.value)}
               min="0"
@@ -170,7 +171,7 @@ const SearchFilters = () => {
 
         <div className={styles.field}>
           <label>Departamento</label>
-          <select value={form.location} onChange={(e) => set("location", e.target.value)}>
+          <select aria-label="Departamento" value={form.location} onChange={(e) => set("location", e.target.value)}>
             <option value="">Todos</option>
             {DEPARTAMENTOS.map((d) => <option key={d} value={d}>{d}</option>)}
           </select>

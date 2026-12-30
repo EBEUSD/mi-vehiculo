@@ -223,10 +223,10 @@
 
 /* ── Responsive ────────────────────────────────── */
 @media (max-width: 860px) {
-  .layout { grid-template-columns: 1fr; margin-top: -20px; }
+  .layout { grid-template-columns: minmax(0, 1fr); margin-top: -20px; }
   .sidebar { margin-top: 0; }
   .heroTitle { font-size: 28px; }
   .heroIllustration { display: none; }
-  .row2 { grid-template-columns: 1fr; }
+  .row2 { grid-template-columns: minmax(0, 1fr); }
   .formCard { padding: 22px 18px; }
 }

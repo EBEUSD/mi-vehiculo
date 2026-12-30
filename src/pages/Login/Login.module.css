@@ -940,7 +940,7 @@
   }
 
   .card {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     max-width: 460px;
   }
 
@@ -1048,7 +1048,7 @@
 
 @media (max-width: 420px) {
   .docRow {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

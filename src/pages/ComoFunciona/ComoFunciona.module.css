@@ -114,7 +114,7 @@
 
 @media (max-width: 560px) {
   .heroTitle { font-size: 26px; }
-  .benefitsGrid { grid-template-columns: 1fr; }
+  .benefitsGrid { grid-template-columns: minmax(0, 1fr); }
   .trustBanner { flex-direction: column; }
   .trustCta { width: 100%; justify-content: center; }
   .stepWrap { flex: 0 0 100%; }

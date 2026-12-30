@@ -73,7 +73,7 @@ const FAQ = () => {
         <div className={styles.heroBand}>
           <div className={styles.heroInner}>
             <nav className={styles.breadcrumb} aria-label="breadcrumb">
-              <Link to="/"><Home size={13} /></Link>
+              <Link to="/" aria-label="Inicio"><Home size={13} /></Link>
               <ChevronRight size={11} />
               <span>Preguntas frecuentes</span>
             </nav>
@@ -111,6 +111,7 @@ const FAQ = () => {
               type="search"
               className={styles.searchInput}
               placeholder="Buscá tu pregunta..."
+              aria-label="Buscar en las preguntas frecuentes"
               value={query}
               onChange={(e) => { setQuery(e.target.value); setActiveCat("todas"); }}
             />
