@@ -647,7 +647,7 @@ function ViewUsuarios({ onViewProfile, refreshKey }) {
                     )}
                   </div>
                   <div style={{ display: "flex", gap: "1rem", marginTop: 3, flexWrap: "wrap" }}>
-                    <span style={{ fontSize: "0.8rem", color: "#6b7280" }}>{u.email}</span>
+                    <span style={{ fontSize: "0.8rem", color: "#6b7280", overflowWrap: "anywhere", minWidth: 0 }}>{u.email}</span>
                     {u.dui && <span style={{ fontSize: "0.8rem", color: "#9ca3af" }}>DUI: {u.dui}</span>}
                     <span style={{ fontSize: "0.8rem", color: "#9ca3af" }}>Desde {fecha}</span>
                   </div>

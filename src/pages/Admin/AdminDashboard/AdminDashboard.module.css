@@ -581,13 +581,15 @@
    RESPONSIVE
 ========================= */
 @media (max-width: 1200px) {
-  .statsGrid { grid-template-columns: repeat(2, 1fr); }
+  /* minmax(0, …): una palabra larga no puede ensanchar la columna */
+  .statsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .twoCol    { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 860px) {
-  /* Shell: full width, no sidebar column */
-  .shell { grid-template-columns: 1fr; }
+  /* Shell: full width, no sidebar column. minmax(0, …) para que una tabla
+     ancha no estire la página más allá de la pantalla */
+  .shell { grid-template-columns: minmax(0, 1fr); }
 
   /* Mobile sticky topbar */
   .mobileHeader {
@@ -679,7 +681,7 @@
   .topBar { display: none; }  /* replaced by mobileHeader */
 
   .content { padding: 16px; }
-  .statsGrid { grid-template-columns: repeat(2, 1fr); }
+  .statsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 520px) {
@@ -690,9 +692,20 @@
   .controls  { width: 100%; }
   .panelHead { flex-direction: column; align-items: flex-start; gap: 10px; }
 
-  .panel { overflow-x: auto; }
+  /* Se desliza solo la tabla; el título, el buscador y los filtros quedan fijos */
+  .table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    font-size: 12.5px;
+  }
 
-  .table { font-size: 12.5px; }
+  /* Tarjetas de resumen más compactas para que entren dos por fila */
+  .statsGrid { gap: 10px; }
+  .statCard  { padding: 14px 12px; gap: 10px; }
+  .statIconWrap { width: 36px; height: 36px; }
+  .statCard strong { font-size: 24px; }
+  .statCard span { font-size: 12px; overflow-wrap: anywhere; }
   .table th,
   .table td { padding: 10px 10px; }
 }
