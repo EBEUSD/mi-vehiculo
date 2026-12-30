@@ -112,7 +112,7 @@
 .reveal { animation: revealSlide 0.28s ease forwards; }
 
 @media (max-width: 820px) {
-  .formGrid { grid-template-columns: 1fr; }
-  .conditionGrid { grid-template-columns: 1fr; }
+  .formGrid { grid-template-columns: minmax(0, 1fr); }
+  .conditionGrid { grid-template-columns: minmax(0, 1fr); }
   .fullWidth { grid-column: span 1; }
 }

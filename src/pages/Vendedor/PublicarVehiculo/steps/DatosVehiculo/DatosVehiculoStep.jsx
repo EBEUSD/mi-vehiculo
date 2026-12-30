@@ -13,7 +13,6 @@ import styles from "./DatosVehiculoStep.module.css";
 
 const CY = new Date().getFullYear();
 const YEAR_OPTIONS = [
-  { value: "", label: "Seleccioná el año" },
   ...Array.from({ length: CY - 1969 }, (_, i) => CY + 1 - i).map((y) => ({
     value: String(y), label: String(y),
   })),

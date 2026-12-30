@@ -472,7 +472,7 @@
 
 /* ── Responsive ───────────────────────────── */
 @media (max-width: 1180px) {
-  .contentLayout { grid-template-columns: 1fr; }
+  .contentLayout { grid-template-columns: minmax(0, 1fr); }
   .finalActions  { grid-template-columns: repeat(2, 1fr); }
 }
 
@@ -482,7 +482,7 @@
 
   .bottomActions,
   .finalActions {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding: 14px 16px;
   }
 
@@ -533,7 +533,7 @@
 .publishError svg { flex-shrink: 0; margin-top: 2px; }
 
 @media (max-width: 820px) {
-  .bottomActions { grid-template-columns: 1fr; }
+  .bottomActions { grid-template-columns: minmax(0, 1fr); }
   .bottomActions .primaryBtn { justify-self: stretch; }
   .autosave { flex-wrap: wrap; text-align: center; }
 }

@@ -23,7 +23,6 @@ const COLOR_SWATCHES = [
 ];
 
 const COLOR_OPTIONS = [
-  { value: "", label: "Seleccioná el color" },
   ...COLOR_SWATCHES.map(({ label }) => ({ value: label, label })),
 ];
 

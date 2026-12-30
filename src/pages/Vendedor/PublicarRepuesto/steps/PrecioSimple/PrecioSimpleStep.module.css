@@ -84,7 +84,7 @@
 }
 
 @media (max-width: 600px) {
-  .formGrid { grid-template-columns: 1fr; }
+  .formGrid { grid-template-columns: minmax(0, 1fr); }
   .fullWidth { grid-column: span 1; }
 }
 

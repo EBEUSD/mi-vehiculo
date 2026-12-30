@@ -354,7 +354,7 @@
   .flow { padding: 16px 14px; gap: 10px; }
 
   .extrasGrid,
-  .docsGrid { grid-template-columns: 1fr; }
+  .docsGrid { grid-template-columns: minmax(0, 1fr); }
   .full { grid-column: span 1; }
 
   .colorRow { max-width: 100%; }

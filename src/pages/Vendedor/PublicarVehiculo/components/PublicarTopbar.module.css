@@ -151,6 +151,10 @@
 }
 
 @media (max-width: 480px) {
+  .inner { padding: 0 12px; gap: 10px; }
+  .logoImg { height: 24px; }
+  .title { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .actions { flex-shrink: 0; gap: 6px; }
   .saveBtn span { display: none; }
   .saveBtn { padding: 0 10px; width: 36px; justify-content: center; }
 }

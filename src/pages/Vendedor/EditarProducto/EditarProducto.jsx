@@ -12,6 +12,8 @@ import { IMAGE_ACCEPT, validateImageFiles } from "../../../lib/images";
 import useSafeTimeout from "../../../hooks/useSafeTimeout";
 import { apiErrorMessage, errorCode, productItemType, publishItem } from "../../../lib/publishing";
 import LocationSelect from "../shared/LocationSelect/LocationSelect";
+import Field from "../shared/Field/Field";
+import { OTHER_STATUS } from "../shared/itemStatus";
 import styles from "../EditarVehiculo/EditarVehiculo.module.css";
 
 const STATUS_OPTIONS = [
@@ -28,39 +30,15 @@ const fromApi = (p) => ({
   descripcion:         p.description || "",
   precio:              p.price ? String(p.price) : "",
   condicion:           p.condition === "NEW" ? "Nuevo" : "Usado",
-  categoria:           p.category || "",
+  categoryId:          p.category?.id ? String(p.category.id) : "",
+  categoria:           p.category?.name || "",
   stock:               String(p.stock || 1),
-  negotiable:          p.negotiable   ? "Si" : "No",
-  acceptsTrade:        p.acceptsTrade ? "Si" : "No",
-  universal:           !!p.universal,
-  compatibilityBrands: p.compatibilityBrands || "",
-  compatibilityModels: p.compatibilityModels || "",
-  compatibilityYears:  p.compatibilityYears  || "",
-  phone:               formatSvPhone(p.contactPhone),
+  phone:               formatSvPhone(p.whatsapp),
   provinceId:          String(p.city?.province?.id || ""),
   cityId:              String(p.city?.id || ""),
   status:              p.status || "ACTIVE",
   images:              p.images || [],
 });
-
-const Field = ({ label, required, children, error }) => (
-  <div className={styles.field}>
-    <label>{label}{required && <span className={styles.req}>*</span>}</label>
-    {children}
-    {error && <p className={styles.fieldError}>{error}</p>}
-  </div>
-);
-
-const ToggleBtn = ({ label, value, onChange }) => (
-  <button
-    type="button"
-    className={`${styles.toggle} ${value === "Si" ? styles.toggleOn : ""}`}
-    onClick={() => onChange(value === "Si" ? "No" : "Si")}
-  >
-    <span className={styles.toggleKnob} />
-    <span className={styles.toggleLabel}>{value === "Si" ? "Sí" : "No"} — {label}</span>
-  </button>
-);
 
 const EditarProducto = () => {
   const { id }    = useParams();
@@ -76,13 +54,22 @@ const EditarProducto = () => {
   const [saveError, setSaveError]       = useState("");
   const [errors, setErrors]             = useState({});
   const [uploadingImages, setUploadingImages] = useState(false);
+  const [categories, setCategories]     = useState([]);
 
   useEffect(() => {
     let ignore = false;
-    api.get(`/products/${id}`)
-      .then((productRes) => { if (!ignore) setForm(fromApi(productRes.data)); })
+    // El back no tiene GET /products/:id: el producto propio (también en borrador) sale de /products/me
+    api.get("/products/me?limit=100")
+      .then((res) => {
+        if (ignore) return;
+        const product = (res.data || []).find((p) => p.id === id);
+        if (product) setForm(fromApi(product)); else setNotFound(true);
+      })
       .catch(() => { if (!ignore) setNotFound(true); })
       .finally(() => { if (!ignore) setLoading(false); });
+    api.get("/products/categories")
+      .then((res) => { if (!ignore) setCategories(res.data || []); })
+      .catch(() => { /* sin lista: se muestra la categoría actual */ });
     return () => { ignore = true; };
   }, [id]);
 
@@ -121,15 +108,9 @@ const EditarProducto = () => {
         currency:            "USD",
         stock:               parseInt(form.stock, 10) || 1,
         condition:           form.condicion === "Nuevo" ? "NEW" : "USED",
-        category:            form.categoria || undefined,
+        categoryId:          Number(form.categoryId) || undefined,
         cityId:              Number(form.cityId) > 0 ? Number(form.cityId) : undefined,
-        contactPhone:        normalizeSvPhone(form.phone),
-        negotiable:          form.negotiable   === "Si",
-        acceptsTrade:        form.acceptsTrade === "Si",
-        universal:           !!form.universal,
-        compatibilityBrands: form.compatibilityBrands || undefined,
-        compatibilityModels: form.compatibilityModels || undefined,
-        compatibilityYears:  form.compatibilityYears  || undefined,
+        whatsapp:            normalizeSvPhone(form.phone),
       });
       setSaved(true);
       later(() => setSaved(false), 3000);
@@ -222,7 +203,13 @@ const EditarProducto = () => {
   );
 
   const errorList      = Object.values(errors);
-  const currentStatus  = STATUS_OPTIONS.find((s) => s.value === form.status) || STATUS_OPTIONS[0];
+  const otherStatus    = OTHER_STATUS[form.status];
+  const currentStatus  = STATUS_OPTIONS.find((s) => s.value === form.status) || otherStatus || STATUS_OPTIONS[0];
+  // Categorías de la misma raíz (Repuestos o Accesorios), con "Otro" al final
+  const root     = categories.find((c) => String(c.id) === form.categoryId)?.parentId;
+  const siblings = root
+    ? categories.filter((c) => c.parentId === root).sort((a, b) => (a.name === "Otro") - (b.name === "Otro"))
+    : [];
 
   return (
     <div className={styles.page}>
@@ -231,7 +218,7 @@ const EditarProducto = () => {
 
       <header className={styles.topBar}>
         <div className={styles.topBarInner}>
-          <button className={styles.backBtn} onClick={() => navigate("/vendedor?tab=publicaciones")}>
+          <button className={styles.backBtn} onClick={() => navigate("/vendedor?tab=publicaciones")} aria-label="Mis publicaciones">
             <ArrowLeft size={16} /> <span>Mis publicaciones</span>
           </button>
           <div className={styles.topBarTitle}>
@@ -240,7 +227,7 @@ const EditarProducto = () => {
             <span className={styles.topBarVehicle}>{form.titulo}</span>
           </div>
           <div className={styles.topBarActions}>
-            {form.slug && (
+            {form.slug && form.status === "ACTIVE" && (
               <Link to={`/producto/${form.slug}`} target="_blank" rel="noreferrer" className={styles.viewBtn}>
                 Ver publicación
               </Link>
@@ -286,7 +273,17 @@ const EditarProducto = () => {
                   <input type="text" name="titulo" value={form.titulo} onChange={handleChange} placeholder="Ej: Filtro de aceite Toyota Corolla" />
                 </Field>
                 <Field label="Categoría">
-                  <input type="text" name="categoria" value={form.categoria} onChange={handleChange} placeholder="Ej: Motor, Frenos, Accesorios…" />
+                  <select
+                    value={form.categoryId}
+                    onChange={(e) => {
+                      const cat = siblings.find((c) => String(c.id) === e.target.value);
+                      setForm((p) => ({ ...p, categoryId: e.target.value, categoria: cat?.name || p.categoria }));
+                      setSaved(false);
+                    }}
+                  >
+                    {siblings.length === 0 && <option value={form.categoryId}>{form.categoria || "—"}</option>}
+                    {siblings.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </select>
                 </Field>
                 <Field label="Stock / Cantidad">
                   <input type="number" name="stock" value={form.stock} onChange={handleChange} min={1} />
@@ -312,7 +309,7 @@ const EditarProducto = () => {
             <section className={styles.card}>
               <h2 className={styles.cardTitle}>Descripción</h2>
               <textarea
-                name="descripcion"
+                name="descripcion" aria-label="Descripción"
                 value={form.descripcion}
                 onChange={handleChange}
                 placeholder="Describí el estado del producto, número de parte, compatibilidad, etc."
@@ -323,33 +320,6 @@ const EditarProducto = () => {
               <p className={styles.charCount}>{(form.descripcion || "").length}/800</p>
             </section>
 
-            {/* Compatibilidad */}
-            <section className={styles.card}>
-              <h2 className={styles.cardTitle}>Compatibilidad</h2>
-              <div className={styles.grid2}>
-                <Field label="Marcas compatibles">
-                  <input type="text" name="compatibilityBrands" value={form.compatibilityBrands} onChange={handleChange} placeholder="Ej: Toyota, Honda, Chevrolet" />
-                </Field>
-                <Field label="Modelos compatibles">
-                  <input type="text" name="compatibilityModels" value={form.compatibilityModels} onChange={handleChange} placeholder="Ej: Corolla, Civic" />
-                </Field>
-                <Field label="Años compatibles">
-                  <input type="text" name="compatibilityYears" value={form.compatibilityYears} onChange={handleChange} placeholder="Ej: 2015-2022" />
-                </Field>
-                <div className={styles.field}>
-                  <label>Universal</label>
-                  <button
-                    type="button"
-                    className={`${styles.toggle} ${form.universal ? styles.toggleOn : ""}`}
-                    onClick={() => set("universal", !form.universal)}
-                  >
-                    <span className={styles.toggleKnob} />
-                    <span className={styles.toggleLabel}>{form.universal ? "Sí" : "No"} — Compatible con todos</span>
-                  </button>
-                </div>
-              </div>
-            </section>
-
             {/* Precio */}
             <section className={styles.card}>
               <h2 className={styles.cardTitle}>Precio</h2>
@@ -357,13 +327,9 @@ const EditarProducto = () => {
                 <Field label="Precio (USD)" required error={errors.precio}>
                   <div className={styles.inputPrefix}>
                     <span>$</span>
-                    <input type="text" inputMode="decimal" name="precio" value={form.precio} onChange={handleChange} placeholder="Ej: 35.00" />
+                    <input type="text" inputMode="decimal" name="precio" aria-label="Precio en dólares" value={form.precio} onChange={handleChange} placeholder="Ej: 35.00" />
                   </div>
                 </Field>
-              </div>
-              <div className={styles.toggleRow}>
-                <ToggleBtn label="Precio negociable" value={form.negotiable}   onChange={(v) => set("negotiable", v)} />
-                <ToggleBtn label="Acepta permuta"     value={form.acceptsTrade} onChange={(v) => set("acceptsTrade", v)} />
               </div>
             </section>
 
@@ -435,22 +401,25 @@ const EditarProducto = () => {
           <aside className={styles.sidebar}>
             <div className={styles.sideCard}>
               <h3>Estado del aviso</h3>
-              <div className={styles.statusGrid}>
-                {STATUS_OPTIONS.map((s) => (
-                  <button
-                    key={s.value}
-                    type="button"
-                    className={`${styles.statusBtn} ${form.status === s.value ? styles.statusBtnActive : ""}`}
-                    style={form.status === s.value ? { borderColor: s.color, color: s.color } : {}}
-                    onClick={() => handleStatusChange(s.value)}
-                  >
-                    {s.label}
-                  </button>
-                ))}
-              </div>
+              {!otherStatus && (
+                <div className={styles.statusGrid}>
+                  {STATUS_OPTIONS.map((s) => (
+                    <button
+                      key={s.value}
+                      type="button"
+                      className={`${styles.statusBtn} ${form.status === s.value ? styles.statusBtnActive : ""}`}
+                      style={form.status === s.value ? { borderColor: s.color, color: s.color } : {}}
+                      onClick={() => handleStatusChange(s.value)}
+                    >
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+              )}
               <p className={styles.statusHint}>
                 Estado actual: <strong style={{ color: currentStatus.color }}>{currentStatus.label}</strong>
               </p>
+              {otherStatus && <p className={styles.statusHint}>{otherStatus.hint}</p>}
             </div>
 
             <div className={styles.sideCard}>

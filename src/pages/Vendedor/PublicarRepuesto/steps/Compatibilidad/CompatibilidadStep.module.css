@@ -90,5 +90,5 @@
 }
 
 @media (max-width: 600px) {
-  .fieldsRow { grid-template-columns: 1fr; }
+  .fieldsRow { grid-template-columns: minmax(0, 1fr); }
 }

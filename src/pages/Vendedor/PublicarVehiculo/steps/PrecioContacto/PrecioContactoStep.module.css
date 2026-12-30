@@ -616,11 +616,11 @@
 /* ── Responsive ── */
 @media (max-width: 820px) {
   .flow   { padding: 16px 14px; gap: 10px; }
-  .twoCol { grid-template-columns: 1fr; }
+  .twoCol { grid-template-columns: minmax(0, 1fr); }
   .priceRow { max-width: 100%; }
   .toggleRow { gap: 10px 16px; }
   .planGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     max-width: 420px;
     margin: 0 auto;
     width: 100%;

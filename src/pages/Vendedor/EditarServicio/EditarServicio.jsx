@@ -13,6 +13,7 @@ import { SERVICE_TYPE_OPTIONS, serviceTypeLabel } from "../../../lib/categories"
 import { publishItem, apiErrorMessage } from "../../../lib/publishing";
 import useSafeTimeout from "../../../hooks/useSafeTimeout";
 import LocationSelect from "../shared/LocationSelect/LocationSelect";
+import Field from "../shared/Field/Field";
 import {
   MAX_SERVICE_PHOTOS, NO_PRICE_NOTE, PRICE_NOTES,
   normalizeWebsite, priceNoteFromApi, priceNoteToApi,
@@ -50,14 +51,6 @@ const fromApi = (s) => ({
   moderationNotes: s.moderationNotes || "",
   images:          s.images || [],
 });
-
-const Field = ({ label, required, children, error }) => (
-  <div className={styles.field}>
-    <label>{label}{required && <span className={styles.req}>*</span>}</label>
-    {children}
-    {error && <p className={styles.fieldError}>{error}</p>}
-  </div>
-);
 
 const EditarServicio = () => {
   const { id }    = useParams();
@@ -247,7 +240,7 @@ const EditarServicio = () => {
 
       <header className={styles.topBar}>
         <div className={styles.topBarInner}>
-          <button className={styles.backBtn} onClick={() => navigate("/vendedor?tab=publicaciones")}>
+          <button className={styles.backBtn} onClick={() => navigate("/vendedor?tab=publicaciones")} aria-label="Mis publicaciones">
             <ArrowLeft size={16} /> <span>Mis publicaciones</span>
           </button>
           <div className={styles.topBarTitle}>
@@ -325,7 +318,7 @@ const EditarServicio = () => {
             <section className={styles.card}>
               <h2 className={styles.cardTitle}>Descripción</h2>
               <textarea
-                name="descripcion"
+                name="descripcion" aria-label="Descripción"
                 value={form.descripcion}
                 onChange={handleChange}
                 placeholder="Contá qué servicios ofrecés, marcas que atendés, garantía, si vas a domicilio, etc."
@@ -349,7 +342,7 @@ const EditarServicio = () => {
                   <Field label="Precio (USD, opcional)" error={errors.precio}>
                     <div className={styles.inputPrefix}>
                       <span>$</span>
-                      <input type="text" inputMode="decimal" name="precio" value={form.precio} onChange={handleChange} placeholder="Ej: 25.00" />
+                      <input type="text" inputMode="decimal" name="precio" aria-label="Precio en dólares" value={form.precio} onChange={handleChange} placeholder="Ej: 25.00" />
                     </div>
                   </Field>
                 )}

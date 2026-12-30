@@ -13,6 +13,8 @@ import useSafeTimeout from "../../../hooks/useSafeTimeout";
 import { OPERATION_TYPES, VEHICLE_CATEGORIES } from "../../../lib/categories";
 import { apiErrorMessage, errorCode, publishItem } from "../../../lib/publishing";
 import LocationSelect from "../shared/LocationSelect/LocationSelect";
+import Field from "../shared/Field/Field";
+import { OTHER_STATUS } from "../shared/itemStatus";
 import VideoUploader from "../../../components/VideoUploader/VideoUploader";
 import { normalizeVideoList } from "../../../lib/videos";
 import { findAttrDef } from "../../../lib/attributeDefs";
@@ -38,12 +40,6 @@ const STATUS_OPTIONS = [
 ];
 
 // Estados que el vendedor no elige acá (antes se mostraban como "Activo")
-const OTHER_STATUS = {
-  PENDING:  { label: "Pendiente de aprobación", color: "#d97706", hint: "El equipo la revisa antes de publicarla. Podés seguir editando los datos." },
-  DRAFT:    { label: "Borrador",  color: "#6b7280", hint: "Para publicarla, elegí un plan desde tu panel." },
-  REJECTED: { label: "Rechazada", color: "#dc2626", hint: "Revisá el motivo en tu panel y corregí los datos." },
-  EXPIRED:  { label: "Vencida",   color: "#6b7280", hint: "Volvé a publicarla desde tu panel eligiendo un plan." },
-};
 
 /* ── Map API → form state ──────────────────── */
 // Las definiciones de atributos se eligen al guardar, según la categoría elegida.
@@ -83,14 +79,6 @@ const fromApi = (v) => {
 };
 
 /* ── Field helpers ──────────────────────────── */
-const Field = ({ label, required, children, error }) => (
-  <div className={styles.field}>
-    <label>{label}{required && <span className={styles.req}>*</span>}</label>
-    {children}
-    {error && <p className={styles.fieldError}>{error}</p>}
-  </div>
-);
-
 const Toggle = ({ label, value, onChange }) => (
   <button
     type="button"
@@ -381,9 +369,11 @@ const EditarVehiculo = () => {
             <span className={styles.topBarVehicle}>{form.marca} {form.modelo} {form.anio}</span>
           </div>
           <div className={styles.topBarActions}>
-            <Link to={`/vehiculo/${slug}`} target="_blank" rel="noreferrer" className={styles.viewBtn}>
-              Ver publicación
-            </Link>
+            {form.status === "ACTIVE" && (
+              <Link to={`/vehiculo/${slug}`} target="_blank" rel="noreferrer" className={styles.viewBtn}>
+                Ver publicación
+              </Link>
+            )}
             <button
               className={styles.saveBtn}
               onClick={handleSave}
@@ -453,7 +443,7 @@ const EditarVehiculo = () => {
 
                 <Field label="Kilometraje" required error={errors.km}>
                   <div className={styles.inputSuffix}>
-                    <input type="text" name="km" value={form.km} onChange={handleChange} placeholder="Ej: 85000" />
+                    <input type="text" name="km" aria-label="Kilometraje" value={form.km} onChange={handleChange} placeholder="Ej: 85000" />
                     <select name="kmUnit" value={form.kmUnit} onChange={handleChange} aria-label="Unidad del kilometraje" className={styles.unitSelect}>
                       <option value="KM">km</option>
                       <option value="MI">millas</option>
@@ -525,7 +515,7 @@ const EditarVehiculo = () => {
             <section className={styles.card}>
               <h2 className={styles.cardTitle}>Descripción</h2>
               <textarea
-                name="descripcion"
+                name="descripcion" aria-label="Descripción"
                 value={form.descripcion}
                 onChange={handleChange}
                 placeholder="Describí el estado del vehículo, service realizados, extras, etc."
@@ -543,7 +533,7 @@ const EditarVehiculo = () => {
                 <Field label="Precio (USD)" required error={errors.precio}>
                   <div className={styles.inputPrefix}>
                     <span>$</span>
-                    <input type="text" inputMode="decimal" name="precio" value={form.precio} onChange={handleChange} placeholder="Ej: 15,000" />
+                    <input type="text" inputMode="decimal" name="precio" aria-label="Precio en dólares" value={form.precio} onChange={handleChange} placeholder="Ej: 15,000" />
                   </div>
                 </Field>
               </div>

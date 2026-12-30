@@ -97,7 +97,7 @@ const Contacto = () => {
         <div className={styles.heroBand}>
           <div className={styles.heroInner}>
             <nav className={styles.breadcrumb} aria-label="breadcrumb">
-              <Link to="/"><Home size={13} /></Link>
+              <Link to="/" aria-label="Inicio"><Home size={13} /></Link>
               <ChevronRight size={11} />
               <span>Contacto</span>
             </nav>

@@ -22,6 +22,7 @@ body {
   color: #111827;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-wrap: break-word;
   overflow-x: clip;
 }
 
@@ -63,6 +64,15 @@ textarea {
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
   outline: 3px solid rgba(29, 78, 216, 0.55);
   outline-offset: 2px;
+}
+
+/* iOS hace zoom al tocar un campo con letra de menos de 16px */
+@media (max-width: 768px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }
 
 /* Espacio reservado mientras se descarga una página (lazy) */

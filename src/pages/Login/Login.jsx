@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { supabase } from "../../lib/supabase";
+import { useAuthProviders } from "../../lib/authProviders";
 import { isValidSvPhone, normalizeSvPhone } from "../../lib/phone";
 import { loginHref, rememberNext, safeNext } from "../../lib/redirect";
 import styles from "./Login.module.css";
@@ -98,6 +99,8 @@ const Login = () => {
 
   const { user, loading: authLoading, signIn, signInWithGoogle, signInWithApple, signUp, resetPassword } = useAuth();
   const navigate = useNavigate();
+  const providers = useAuthProviders();
+  const showApple = SHOW_APPLE && providers.apple;
   // A dónde volver después de entrar (ej. la publicación donde quiso contactar al vendedor)
   const next = safeNext(searchParams.get("next"));
 
@@ -634,19 +637,25 @@ const Login = () => {
                 </form>
               )}
 
-              <div className={styles.divider}>o</div>
-              <div className={styles.socialRow}>
-                <button type="button" className={styles.googleBtn} onClick={() => handleOAuth("google")}>
-                  <GoogleIcon />
-                  Continuar con Google
-                </button>
-                {SHOW_APPLE && (
-                  <button type="button" className={`${styles.googleBtn} ${styles.appleBtn}`} onClick={() => handleOAuth("apple")}>
-                    <AppleIcon />
-                    Continuar con Apple
-                  </button>
-                )}
-              </div>
+              {(providers.google || showApple) && (
+                <>
+                  <div className={styles.divider}>o</div>
+                  <div className={styles.socialRow}>
+                    {providers.google && (
+                      <button type="button" className={styles.googleBtn} onClick={() => handleOAuth("google")}>
+                        <GoogleIcon />
+                        Continuar con Google
+                      </button>
+                    )}
+                    {showApple && (
+                      <button type="button" className={`${styles.googleBtn} ${styles.appleBtn}`} onClick={() => handleOAuth("apple")}>
+                        <AppleIcon />
+                        Continuar con Apple
+                      </button>
+                    )}
+                  </div>
+                </>
+              )}
 
               <p className={styles.switchRow}>
                 {isLogin ? (

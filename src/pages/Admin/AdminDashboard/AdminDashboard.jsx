@@ -253,7 +253,7 @@ function UserProfileDrawer({ user, onClose, onChangeRole, onBlock, onVerify, onD
                 </div>
               )}
             </div>
-            <div className={styles.docActions} style={{ marginTop: 10 }}>
+            <div className={styles.docActions} style={{ padding: "12px 16px 0" }}>
               <button
                 className={`${styles.actionBtn} ${user.verified ? styles.danger : styles.success}`}
                 onClick={toggleVerified}
@@ -263,7 +263,7 @@ function UserProfileDrawer({ user, onClose, onChangeRole, onBlock, onVerify, onD
                 {user.verified ? <><XCircle size={14} /> Quitar verificación</> : <><BadgeCheck size={14} /> Verificar identidad</>}
               </button>
             </div>
-            <p style={{ margin: "6px 0 0", fontSize: "0.76rem", color: "#6b7280" }}>
+            <p style={{ margin: 0, padding: "8px 16px 14px", fontSize: "0.76rem", color: "#6b7280" }}>
               Con la cuenta verificada, sus publicaciones nuevas salen activas sin revisión y ya no puede cambiar sus datos de identidad.
             </p>
           </div>
@@ -569,6 +569,7 @@ function ViewUsuarios({ onViewProfile, refreshKey }) {
             <Search size={15} />
             <input
               placeholder="Buscar por nombre o email…"
+              aria-label="Buscar usuarios"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -576,6 +577,7 @@ function ViewUsuarios({ onViewProfile, refreshKey }) {
           <select
             className={styles.select}
             value={roleFilter}
+            aria-label="Filtrar por rol"
             onChange={(e) => setRoleFilter(e.target.value)}
           >
             <option value="">Todos</option>
@@ -586,6 +588,7 @@ function ViewUsuarios({ onViewProfile, refreshKey }) {
           <select
             className={styles.select}
             value={stateFilter}
+            aria-label="Filtrar por estado"
             onChange={(e) => setStateFilter(e.target.value)}
           >
             <option value="">Cualquier estado</option>
@@ -701,8 +704,8 @@ function ViewPublicaciones() {
     const params = statusFilter ? `?status=${statusFilter}&limit=100` : "?limit=100";
     let ignore = false;
     api.get(`/admin/${kind}${params}`)
-      .then((res) => { if (!ignore) setVehicles(res.data || []); })
-      .catch(() => { if (!ignore) setVehicles([]); })
+      .then((res) => { if (!ignore) { setVehicles(res.data || []); setActionError(""); } })
+      .catch((err) => { if (!ignore) { setVehicles([]); setActionError(err?.message || "No se pudieron cargar las publicaciones."); } })
       .finally(() => { if (!ignore) setLoadedKey(queryKey); });
     return () => { ignore = true; };
   }, [kind, statusFilter, queryKey]);
@@ -745,6 +748,7 @@ function ViewPublicaciones() {
             <Search size={15} />
             <input
               placeholder="Buscar publicación o vendedor…"
+              aria-label="Buscar publicaciones"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -760,6 +764,7 @@ function ViewPublicaciones() {
           <select
             className={styles.select}
             value={statusFilter}
+            aria-label="Filtrar por estado de la publicación"
             onChange={(e) => setStatusFilter(e.target.value)}
           >
             <option value="">Todos</option>
@@ -778,90 +783,94 @@ function ViewPublicaciones() {
       {loading ? (
         <p style={{ padding: "2rem", color: "#6b7280", textAlign: "center" }}>Cargando publicaciones…</p>
       ) : (
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th>{kind === "vehicles" ? "Vehículo" : "Publicación"}</th><th>Vendedor</th><th>Precio</th><th>Vistas</th><th>Estado</th><th>Fecha</th><th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.map((v) => {
-              const b     = vehicleBadge(v.status);
-              const price = kind === "wanted"
-                ? budgetText(v.budgetMin, v.budgetMax)
-                : v.price ? `${Number(v.price).toLocaleString("en-US")}` : "—";
-              return (
-                <tr key={v.id}>
-                  <td>
-                    <span className={styles.vehicleCell}>{pubTitle(kind, v)}</span>
-                    {kind === "services" && v.serviceType && <span className={styles.muted} style={{ display: "block", fontSize: "0.75rem" }}>{serviceTypeLabel(v.serviceType)}</span>}
-                    {kind === "wanted" && <span className={styles.muted} style={{ display: "block", fontSize: "0.75rem" }}>{wantedCategoryLabel(v.vehicleCategory)} · {conditionsText(v.conditions)}</span>}
-                    {kind === "products" && v.category?.name && <span className={styles.muted} style={{ display: "block", fontSize: "0.75rem" }}>{v.category.name}</span>}
-                  </td>
-                  <td className={styles.muted}>{v.seller?.fullName || v.seller?.email || "—"}</td>
-                  <td className={styles.price}>{price}</td>
-                  <td className={styles.muted}>
-                    <Eye size={13} style={{ marginRight: 4 }} />{v._count?.vehicleViews ?? v.views ?? 0}
-                  </td>
-                  <td><span className={`${styles.badge} ${styles[b.cls]}`}>{b.label}</span></td>
-                  <td className={styles.muted}>{new Date(v.createdAt).toLocaleDateString("es-SV")}</td>
-                  <td>
-                    <div className={styles.rowActions}>
-                      {v.status === "PENDING" && (
-                        <button
-                          className={`${styles.actionBtn} ${styles.success}`}
-                          onClick={() => changeStatus(v.id, "ACTIVE")}
-                          title="Aprobar"
-                        >
-                          <CheckCircle size={14} /> Aprobar
-                        </button>
-                      )}
-                      {v.status === "PENDING" && (
-                        <button
-                          className={`${styles.actionBtn} ${styles.danger}`}
-                          onClick={() => reject(v.id)}
-                          title="Rechazar"
-                        >
-                          <XCircle size={14} /> Rechazar
-                        </button>
-                      )}
-                      {v.status === "ACTIVE" && (
-                        <button
-                          className={styles.iconAction}
-                          onClick={() => changeStatus(v.id, "PAUSED")}
-                          title="Pausar"
-                        >
-                          <Pause size={14} />
-                        </button>
-                      )}
-                      {v.status === "PAUSED" && (
-                        <button
-                          className={styles.iconAction}
-                          onClick={() => changeStatus(v.id, "ACTIVE")}
-                          title="Reactivar"
-                        >
-                          <Play size={14} />
-                        </button>
-                      )}
-                      {v.status !== "DELETED" && v.status !== "SOLD" && (
-                        <button
-                          className={`${styles.iconAction} ${styles.iconDanger}`}
-                          onClick={() => changeStatus(v.id, "DELETED")}
-                          title="Eliminar"
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
-            {filtered.length === 0 && (
-              <tr><td colSpan={7} className={styles.empty}>Sin resultados</td></tr>
-            )}
-          </tbody>
-        </table>
+        <div className={styles.tableWrap}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>{kind === "vehicles" ? "Vehículo" : "Publicación"}</th><th>Vendedor</th><th>Precio</th><th>Vistas</th><th>Estado</th><th>Fecha</th><th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((v) => {
+                const b     = vehicleBadge(v.status);
+                const price = kind === "wanted"
+                  ? budgetText(v.budgetMin, v.budgetMax)
+                  : v.price ? `$${Number(v.price).toLocaleString("en-US")}` : "—";
+                return (
+                  <tr key={v.id}>
+                    <td>
+                      <span className={styles.vehicleCell}>{pubTitle(kind, v)}</span>
+                      {kind === "services" && v.serviceType && <span className={styles.muted} style={{ display: "block", fontSize: "0.75rem" }}>{serviceTypeLabel(v.serviceType)}</span>}
+                      {kind === "wanted" && <span className={styles.muted} style={{ display: "block", fontSize: "0.75rem" }}>{wantedCategoryLabel(v.vehicleCategory)} · {conditionsText(v.conditions)}</span>}
+                      {kind === "products" && v.category?.name && <span className={styles.muted} style={{ display: "block", fontSize: "0.75rem" }}>{v.category.name}</span>}
+                    </td>
+                    <td className={styles.muted}>{v.seller?.fullName || v.seller?.email || "—"}</td>
+                    <td className={styles.price}>{price}</td>
+                    <td className={styles.muted}>
+                      <Eye size={13} style={{ marginRight: 4 }} />{v._count?.vehicleViews ?? v.views ?? 0}
+                    </td>
+                    <td><span className={`${styles.badge} ${styles[b.cls]}`}>{b.label}</span></td>
+                    <td className={styles.muted}>{new Date(v.createdAt).toLocaleDateString("es-SV")}</td>
+                    <td>
+                      <div className={styles.rowActions}>
+                        {v.status === "PENDING" && (
+                          <button
+                            className={`${styles.actionBtn} ${styles.success}`}
+                            onClick={() => changeStatus(v.id, "ACTIVE")}
+                            title="Aprobar"
+                          >
+                            <CheckCircle size={14} /> Aprobar
+                          </button>
+                        )}
+                        {v.status === "PENDING" && (
+                          <button
+                            className={`${styles.actionBtn} ${styles.danger}`}
+                            onClick={() => reject(v.id)}
+                            title="Rechazar"
+                          >
+                            <XCircle size={14} /> Rechazar
+                          </button>
+                        )}
+                        {v.status === "ACTIVE" && (
+                          <button
+                            className={styles.iconAction}
+                            onClick={() => changeStatus(v.id, "PAUSED")}
+                            title="Pausar"
+                          >
+                            <Pause size={14} />
+                          </button>
+                        )}
+                        {v.status === "PAUSED" && (
+                          <button
+                            className={styles.iconAction}
+                            onClick={() => changeStatus(v.id, "ACTIVE")}
+                            title="Reactivar"
+                          >
+                            <Play size={14} />
+                          </button>
+                        )}
+                        {v.status !== "DELETED" && v.status !== "SOLD" && (
+                          <button
+                            className={`${styles.iconAction} ${styles.iconDanger}`}
+                            onClick={() => {
+                              if (window.confirm(`¿Eliminar "${pubTitle(kind, v)}"? Esta acción no se puede deshacer.`)) changeStatus(v.id, "DELETED");
+                            }}
+                            title="Eliminar"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+              {filtered.length === 0 && (
+                <tr><td colSpan={7} className={styles.empty}>Sin resultados</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );
@@ -898,49 +907,51 @@ function ViewLeads() {
       {loading ? (
         <p style={{ padding: "2rem", color: "#6b7280", textAlign: "center" }}>Cargando consultas…</p>
       ) : (
-        <table className={styles.table}>
-          <thead>
-            <tr><th>De</th><th>Vehículo</th><th>Mensaje</th><th>Fecha</th><th>Estado</th></tr>
-          </thead>
-          <tbody>
-            {leads.map((l) => {
-              const b = leadBadge(l.status);
-              return (
-                <tr key={l.id} className={l.status === "NEW" ? styles.unreadRow : ""}>
-                  <td>
-                    <div className={styles.userCell}>
-                      <span className={styles.avatar}>
-                        {(l.name || l.email || "?").charAt(0).toUpperCase()}
-                      </span>
-                      <div>
-                        <strong>{l.name || "—"}</strong>
-                        <small>{l.email}</small>
+        <div className={styles.tableWrap}>
+          <table className={styles.table}>
+            <thead>
+              <tr><th>De</th><th>Vehículo</th><th>Mensaje</th><th>Fecha</th><th>Estado</th></tr>
+            </thead>
+            <tbody>
+              {leads.map((l) => {
+                const b = leadBadge(l.status);
+                return (
+                  <tr key={l.id} className={l.status === "NEW" ? styles.unreadRow : ""}>
+                    <td>
+                      <div className={styles.userCell}>
+                        <span className={styles.avatar}>
+                          {(l.name || l.email || "?").charAt(0).toUpperCase()}
+                        </span>
+                        <div>
+                          <strong>{l.name || "—"}</strong>
+                          <small>{l.email}</small>
+                        </div>
                       </div>
-                    </div>
-                  </td>
-                  <td className={styles.vehicleCell}>{l.vehicle?.title || "—"}</td>
-                  <td className={styles.msgCell}>{l.message}</td>
-                  <td className={styles.muted}>{new Date(l.createdAt).toLocaleDateString("es-SV")}</td>
-                  <td>
-                    {l.status === "NEW" ? (
-                      <button
-                        className={`${styles.badge} ${styles.blue} ${styles.badgeBtn}`}
-                        onClick={() => updateStatus(l.id, "CONTACTED")}
-                      >
-                        Marcar contactado
-                      </button>
-                    ) : (
-                      <span className={`${styles.badge} ${styles[b.cls]}`}>{b.label}</span>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-            {leads.length === 0 && (
-              <tr><td colSpan={5} className={styles.empty}>Sin consultas</td></tr>
-            )}
-          </tbody>
-        </table>
+                    </td>
+                    <td><span className={styles.vehicleCell}>{l.vehicle?.title || "—"}</span></td>
+                    <td><span className={styles.msgCell} title={l.message}>{l.message}</span></td>
+                    <td className={styles.muted}>{new Date(l.createdAt).toLocaleDateString("es-SV")}</td>
+                    <td>
+                      {l.status === "NEW" ? (
+                        <button
+                          className={`${styles.badge} ${styles.blue} ${styles.badgeBtn}`}
+                          onClick={() => updateStatus(l.id, "CONTACTED")}
+                        >
+                          Marcar contactado
+                        </button>
+                      ) : (
+                        <span className={`${styles.badge} ${styles[b.cls]}`}>{b.label}</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+              {leads.length === 0 && (
+                <tr><td colSpan={5} className={styles.empty}>Sin consultas</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );
@@ -1021,16 +1032,8 @@ function ViewFacturacion() {
           Módulo no disponible aún
         </p>
         <p style={{ color: "#64748b", fontSize: "0.9rem", lineHeight: 1.6, maxWidth: 420, margin: "0 auto 1.5rem" }}>
-          El backend necesita implementar los endpoints de facturación.
+          Mientras tanto, los cobros se ven en el panel de Wompi, en Transacciones.
         </p>
-        <div style={{
-          display: "inline-block", textAlign: "left", background: "#f1f5f9",
-          borderRadius: 10, padding: "12px 20px", fontFamily: "monospace",
-          fontSize: "0.8rem", color: "#475569", lineHeight: 2.2,
-        }}>
-          GET /admin/payments/stats?from&amp;to<br />
-          GET /admin/payments?from&amp;to&amp;plan&amp;status&amp;limit
-        </div>
       </div>
     );
   }
@@ -1151,45 +1154,47 @@ function ViewFacturacion() {
             </div>
 
             <div style={{ overflowX: "auto" }}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>Fecha</th><th>Usuario</th><th>Vehículo</th><th>Plan</th>
-                    <th>Monto</th><th>Estado</th><th>Referencia</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {payments.map((p) => {
-                    const b = PAYMENT_STATUS[p.status] || { label: p.status || "—", cls: "gray" };
-                    return (
-                      <tr key={p.id}>
-                        <td className={styles.muted}>{fmtDate(p.createdAt)}</td>
-                        <td>
-                          <div className={styles.userCell}>
-                            <span className={styles.avatar}>
-                              {(p.user?.fullName || p.user?.email || "?").charAt(0).toUpperCase()}
-                            </span>
-                            <div>
-                              <strong>{p.user?.fullName || "—"}</strong>
-                              <small>{p.user?.email || ""}</small>
+              <div className={styles.tableWrap}>
+                <table className={styles.table}>
+                  <thead>
+                    <tr>
+                      <th>Fecha</th><th>Usuario</th><th>Vehículo</th><th>Plan</th>
+                      <th>Monto</th><th>Estado</th><th>Referencia</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {payments.map((p) => {
+                      const b = PAYMENT_STATUS[p.status] || { label: p.status || "—", cls: "gray" };
+                      return (
+                        <tr key={p.id}>
+                          <td className={styles.muted}>{fmtDate(p.createdAt)}</td>
+                          <td>
+                            <div className={styles.userCell}>
+                              <span className={styles.avatar}>
+                                {(p.user?.fullName || p.user?.email || "?").charAt(0).toUpperCase()}
+                              </span>
+                              <div>
+                                <strong>{p.user?.fullName || "—"}</strong>
+                                <small>{p.user?.email || ""}</small>
+                              </div>
                             </div>
-                          </div>
-                        </td>
-                        <td className={styles.vehicleCell}>{p.vehicle?.title || "—"}</td>
-                        <td><span className={styles.rolBadge}>{PLAN_LABEL[p.plan] || p.plan || "—"}</span></td>
-                        <td className={styles.price}>{fmtMoney(p.amount)}</td>
-                        <td><span className={`${styles.badge} ${styles[b.cls]}`}>{b.label}</span></td>
-                        <td className={styles.muted} style={{ fontFamily: "monospace", fontSize: "0.78rem" }}>
-                          {p.reference ? `${p.reference.substring(0, 20)}…` : "—"}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                  {payments.length === 0 && (
-                    <tr><td colSpan={7} className={styles.empty}>Sin transacciones en este período</td></tr>
-                  )}
-                </tbody>
-              </table>
+                          </td>
+                          <td className={styles.vehicleCell}>{p.vehicle?.title || "—"}</td>
+                          <td><span className={styles.rolBadge}>{PLAN_LABEL[p.plan] || p.plan || "—"}</span></td>
+                          <td className={styles.price}>{fmtMoney(p.amount)}</td>
+                          <td><span className={`${styles.badge} ${styles[b.cls]}`}>{b.label}</span></td>
+                          <td className={styles.muted} style={{ fontFamily: "monospace", fontSize: "0.78rem" }}>
+                            {p.reference ? `${p.reference.substring(0, 20)}…` : "—"}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                    {payments.length === 0 && (
+                      <tr><td colSpan={7} className={styles.empty}>Sin transacciones en este período</td></tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </>
@@ -1236,6 +1241,8 @@ const AdminDashboard = () => {
 
   return (
     <>
+      <title>Administración | Mi Vehículo</title>
+      <meta name="robots" content="noindex" />
       {/* Mobile-only topbar */}
       <header className={styles.mobileHeader}>
         <div className={styles.mobileLogo}>
@@ -1246,7 +1253,7 @@ const AdminDashboard = () => {
           <span className={styles.mobileViewLabel}>
             {NAV.find((n) => n.id === view)?.label}
           </span>
-          <button className={styles.burgerBtn} onClick={() => setSideOpen(true)}>
+          <button className={styles.burgerBtn} aria-label="Abrir menú" onClick={() => setSideOpen(true)}>
             <Menu size={20} />
           </button>
         </div>

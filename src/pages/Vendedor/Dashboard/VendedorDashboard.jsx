@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { api, clearTokens } from "../../../lib/api";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
-  Home, Car, MessageCircle, Heart, PlusCircle,
+  Home, Car, MessageCircle, PlusCircle,
   Headphones, ArrowRight, Eye, Edit2, Trash2, Pause,
   Play, CheckCircle, User, Save, ChevronRight, AlertCircle,
   Camera, Building2, TrendingUp, Bell, ShieldAlert, Lock,
@@ -58,20 +58,19 @@ const pubBase = (row) => ({
   id:             row.id,
   slug:           row.slug || "",
   status:         STATUS_LABEL[row.status] || "activo",
-  vistas:         row.views || 0,
-  consultas:      0,
-  favoritos:      0,
+  vistas:         row._count?.vehicleViews ?? row._count?.views ?? row.views ?? 0,
+  consultas:      row._count?.leads ?? 0,
   image:          row.images?.find((i) => i.isPrimary)?.url || row.images?.[0]?.url || null,
   featuredUntil:  row.featuredUntil || null,
   expiresAt:      row.expiresAt || null,
   moderationNotes: row.moderationNotes || "",
 });
 
-const money = (n) => `${new Intl.NumberFormat("en-US").format(n || 0)}`;
+const money = (n) => `$${new Intl.NumberFormat("en-US").format(n || 0)}`;
 
 const mapRowToPub = (row) => ({
   ...pubBase(row),
-  titulo:    [row.brand?.name, row.model?.name, row.version].filter(Boolean).join(" "),
+  titulo:    [row.brand?.name, row.model?.name, row.version].filter(Boolean).join(" ") || row.title || "Vehículo",
   año:       row.year || 0,
   km:        `${(row.mileage || 0).toLocaleString("en-US")} ${row.mileageUnit === "MI" ? "millas" : "km"}`,
   precio:    money(row.price),
@@ -179,11 +178,11 @@ function ViewInicio({ stats, pubs, leads, unread, onNavigate }) {
           </div>
         </article>
         <article className={`${styles.statCard} ${styles.statCardPurple}`}>
-          <div className={`${styles.statIcon} ${styles.purple}`}><Heart size={28} /></div>
+          <div className={`${styles.statIcon} ${styles.purple}`}><Eye size={28} /></div>
           <div>
-            <strong>{stats.favoritos}</strong>
-            <h3>Favoritos</h3>
-            <p>Entre todos los vehículos</p>
+            <strong>{stats.vistas}</strong>
+            <h3>Visitas</h3>
+            <p>En todas tus publicaciones</p>
           </div>
         </article>
       </section>
@@ -273,9 +272,8 @@ function PubCard({ pub, compact, onToggle, onDelete, onEdit, onHighlight, onRepu
           <span className={styles.pubNotes}>Motivo: {pub.moderationNotes}</span>
         )}
         <div className={styles.pubStats}>
-          <span><Eye size={13} /> {pub.vistas}</span>
-          <span><MessageCircle size={13} /> {pub.consultas}</span>
-          <span><Heart size={13} /> {pub.favoritos}</span>
+          <span title="Visitas"><Eye size={13} /> {pub.vistas}</span>
+          {pub.type === "vehicle" && <span title="Consultas"><MessageCircle size={13} /> {pub.consultas}</span>}
         </div>
       </div>
       {!compact && (
@@ -1045,24 +1043,24 @@ function ViewPerfil({ onPausedAll }) {
             )}
             <div className={styles.profileGrid}>
               <div className={styles.profileField}>
-                <label>Nombre completo *</label>
-                <input value={form.fullName} onChange={setField("fullName")} placeholder="Tu nombre completo" required />
+                <label htmlFor="perfil-1">Nombre completo *</label>
+                <input id="perfil-1" value={form.fullName} onChange={setField("fullName")} placeholder="Tu nombre completo" required />
               </div>
               <div className={styles.profileField}>
-                <label>Email</label>
-                <input value={email} disabled type="email" />
+                <label htmlFor="perfil-2">Email</label>
+                <input id="perfil-2" value={email} disabled type="email" />
               </div>
               <div className={styles.profileField}>
-                <label>Teléfono / WhatsApp *</label>
-                <input value={form.phone} onChange={setField("phone")} placeholder="+503 7000-0000" required />
+                <label htmlFor="perfil-3">Teléfono / WhatsApp *</label>
+                <input id="perfil-3" value={form.phone} onChange={setField("phone")} placeholder="+503 7000-0000" required />
               </div>
               <div className={styles.profileField}>
-                <label>Fecha de nacimiento</label>
-                <input type="date" value={form.birthDate} onChange={setField("birthDate")} max={new Date().toISOString().split("T")[0]} />
+                <label htmlFor="perfil-4">Fecha de nacimiento</label>
+                <input id="perfil-4" type="date" value={form.birthDate} onChange={setField("birthDate")} max={new Date().toISOString().split("T")[0]} />
               </div>
               <div className={styles.profileField}>
-                <label>Tipo de documento</label>
-                <select
+                <label htmlFor="perfil-5">Tipo de documento</label>
+                <select id="perfil-5"
                   value={form.docType}
                   onChange={(e) => setForm((p) => ({ ...p, docType: e.target.value, docNumber: "" }))}
                   disabled={verified}
@@ -1071,11 +1069,11 @@ function ViewPerfil({ onPausedAll }) {
                 </select>
               </div>
               <div className={styles.profileField}>
-                <label>
+                <label htmlFor="perfil-6">
                   Número de documento
                   {form.docType === "DUI" && <span className={styles.fieldNote}> XXXXXXXX-X</span>}
                 </label>
-                <input
+                <input id="perfil-6"
                   value={form.docNumber}
                   onChange={(e) => setForm((p) => ({
                     ...p,
@@ -1090,11 +1088,11 @@ function ViewPerfil({ onPausedAll }) {
                 />
               </div>
               <div className={styles.profileField}>
-                <label>
+                <label htmlFor="perfil-7">
                   NIT{form.docType === "DUI" ? " (opcional)" : " *"}
                   <span className={styles.fieldNote}> 0000-000000-000-0</span>
                 </label>
-                <input
+                <input id="perfil-7"
                   value={form.nit}
                   onChange={(e) => setForm((p) => ({ ...p, nit: formatNIT(e.target.value) }))}
                   placeholder="0614-010190-101-1"
@@ -1104,8 +1102,8 @@ function ViewPerfil({ onPausedAll }) {
                 />
               </div>
               <div className={styles.profileField}>
-                <label>Género</label>
-                <select value={form.gender} onChange={setField("gender")}>
+                <label htmlFor="perfil-8">Género</label>
+                <select id="perfil-8" value={form.gender} onChange={setField("gender")}>
                   <option value="">Prefiero no decir</option>
                   <option value="Masculino">Masculino</option>
                   <option value="Femenino">Femenino</option>
@@ -1119,19 +1117,19 @@ function ViewPerfil({ onPausedAll }) {
             <h3 className={styles.profileSectionTitle}><Building2 size={15} /> Dirección</h3>
             <div className={styles.profileGrid}>
               <div className={styles.profileField}>
-                <label>Departamento</label>
-                <select value={form.department} onChange={setField("department")}>
+                <label htmlFor="perfil-9">Departamento</label>
+                <select id="perfil-9" value={form.department} onChange={setField("department")}>
                   <option value="">Seleccioná un departamento</option>
                   {DEPARTAMENTOS.map((d) => <option key={d} value={d}>{d}</option>)}
                 </select>
               </div>
               <div className={styles.profileField}>
-                <label>Municipio</label>
-                <input value={form.municipality} onChange={setField("municipality")} placeholder="Tu municipio" />
+                <label htmlFor="perfil-10">Municipio</label>
+                <input id="perfil-10" value={form.municipality} onChange={setField("municipality")} placeholder="Tu municipio" />
               </div>
               <div className={`${styles.profileField} ${styles.colSpan2}`}>
-                <label>Dirección</label>
-                <input value={form.address} onChange={setField("address")} placeholder="Calle, colonia, número de casa…" />
+                <label htmlFor="perfil-11">Dirección</label>
+                <input id="perfil-11" value={form.address} onChange={setField("address")} placeholder="Calle, colonia, número de casa…" />
               </div>
             </div>
           </div>
@@ -1159,29 +1157,29 @@ function ViewPerfil({ onPausedAll }) {
             {sellerType !== "particular" && (
               <div className={styles.profileGrid} style={{ marginTop: 14 }}>
                 <div className={styles.profileField}>
-                  <label>Nombre comercial</label>
-                  <input value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder="Nombre de tu empresa o agencia" disabled={verified} />
+                  <label htmlFor="perfil-12">Nombre comercial</label>
+                  <input id="perfil-12" value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder="Nombre de tu empresa o agencia" disabled={verified} />
                 </div>
                 <div className={styles.profileField}>
-                  <label>Sitio web</label>
-                  <input value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://tusitio.com" type="url" />
+                  <label htmlFor="perfil-13">Sitio web</label>
+                  <input id="perfil-13" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://tusitio.com" type="url" />
                 </div>
                 <div className={styles.profileField}>
-                  <label>NRC (opcional)</label>
-                  <input value={companyNrc} onChange={(e) => setCompanyNrc(e.target.value.replace(/[^0-9-]/g, "").slice(0, 10))} placeholder="123456-7" inputMode="numeric" disabled={verified} />
+                  <label htmlFor="perfil-14">NRC (opcional)</label>
+                  <input id="perfil-14" value={companyNrc} onChange={(e) => setCompanyNrc(e.target.value.replace(/[^0-9-]/g, "").slice(0, 10))} placeholder="123456-7" inputMode="numeric" disabled={verified} />
                 </div>
                 <div className={styles.profileField}>
-                  <label>Teléfono de la empresa</label>
-                  <input value={companyPhone} onChange={(e) => setCompanyPhone(e.target.value)} placeholder="+503 2200-0000" type="tel" />
+                  <label htmlFor="perfil-15">Teléfono de la empresa</label>
+                  <input id="perfil-15" value={companyPhone} onChange={(e) => setCompanyPhone(e.target.value)} placeholder="+503 2200-0000" type="tel" />
                 </div>
                 <div className={`${styles.profileField} ${styles.colSpan2}`}>
-                  <label>Dirección de la empresa</label>
-                  <input value={companyAddress} onChange={(e) => setCompanyAddress(e.target.value)} placeholder="Calle, número, municipio y departamento" />
+                  <label htmlFor="perfil-16">Dirección de la empresa</label>
+                  <input id="perfil-16" value={companyAddress} onChange={(e) => setCompanyAddress(e.target.value)} placeholder="Calle, número, municipio y departamento" />
                 </div>
                 {sellerType === "empresa" && (
                   <div className={`${styles.profileField} ${styles.colSpan2}`}>
-                    <label>Descripción breve</label>
-                    <textarea
+                    <label htmlFor="perfil-17">Descripción breve</label>
+                    <textarea id="perfil-17"
                       className={styles.profileTextarea}
                       value={companyDesc}
                       onChange={(e) => setCompanyDesc(e.target.value)}
@@ -1251,17 +1249,17 @@ function ViewPerfil({ onPausedAll }) {
         <form onSubmit={handlePasswordChange} className={styles.profileForm}>
           <div className={styles.profileGrid}>
             <div className={styles.profileField}>
-              <label>Contraseña actual</label>
-              <input type="password" value={pwForm.current} onChange={(e) => setPwForm((p) => ({ ...p, current: e.target.value }))} placeholder="••••••••" required />
+              <label htmlFor="perfil-18">Contraseña actual</label>
+              <input id="perfil-18" type="password" value={pwForm.current} onChange={(e) => setPwForm((p) => ({ ...p, current: e.target.value }))} placeholder="••••••••" required />
             </div>
             <div />
             <div className={styles.profileField}>
-              <label>Nueva contraseña</label>
-              <input type="password" value={pwForm.next} onChange={(e) => setPwForm((p) => ({ ...p, next: e.target.value }))} placeholder="Mínimo 8 caracteres" required minLength={8} />
+              <label htmlFor="perfil-19">Nueva contraseña</label>
+              <input id="perfil-19" type="password" value={pwForm.next} onChange={(e) => setPwForm((p) => ({ ...p, next: e.target.value }))} placeholder="Mínimo 8 caracteres" required minLength={8} />
             </div>
             <div className={styles.profileField}>
-              <label>Confirmar contraseña</label>
-              <input type="password" value={pwForm.confirm} onChange={(e) => setPwForm((p) => ({ ...p, confirm: e.target.value }))} placeholder="Repetí la nueva contraseña" required />
+              <label htmlFor="perfil-20">Confirmar contraseña</label>
+              <input id="perfil-20" type="password" value={pwForm.confirm} onChange={(e) => setPwForm((p) => ({ ...p, confirm: e.target.value }))} placeholder="Repetí la nueva contraseña" required />
             </div>
           </div>
           <div className={styles.profileFooter}>
@@ -1404,7 +1402,7 @@ const VendedorDashboard = () => {
       try {
         const results = await Promise.allSettled([
           api.get("/profile/vehicles"),
-          api.get("/profile/products"),
+          api.get("/products/me?limit=100"),
           api.get("/services/me"),
           api.get("/wanted/me"),
         ]);
@@ -1417,6 +1415,8 @@ const VendedorDashboard = () => {
             : []);
         if (results.every((r) => r.status !== "fulfilled")) {
           setPubsError("No se pudieron cargar las publicaciones. Revisá tu conexión.");
+        } else if (results.some((r) => r.status !== "fulfilled")) {
+          setPubsError("No pudimos cargar todas tus publicaciones. Recargá la página para verlas completas.");
         }
         setPubs(rows);
       } catch {
@@ -1513,7 +1513,7 @@ const VendedorDashboard = () => {
   const stats = useMemo(() => ({
     publicaciones: pubs.length,
     consultas: leads.length,
-    favoritos: 0,
+    vistas: pubs.reduce((sum, p) => sum + p.vistas, 0),
   }), [pubs, leads]);
 
   const userName = user?.user_metadata?.full_name?.split(" ")[0]

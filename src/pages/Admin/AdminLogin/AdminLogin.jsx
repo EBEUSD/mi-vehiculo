@@ -44,8 +44,9 @@ const AdminLogin = () => {
 
         <form className={styles.form} onSubmit={submit}>
           <div className={styles.field}>
-            <label>Email</label>
+            <label htmlFor="admin-email">Email</label>
             <input
+              id="admin-email"
               type="text"
               value={form.email}
               onChange={handle("email")}
@@ -55,8 +56,9 @@ const AdminLogin = () => {
             />
           </div>
           <div className={styles.field}>
-            <label>Contraseña</label>
+            <label htmlFor="admin-pass">Contraseña</label>
             <input
+              id="admin-pass"
               type="password"
               value={form.pass}
               onChange={handle("pass")}

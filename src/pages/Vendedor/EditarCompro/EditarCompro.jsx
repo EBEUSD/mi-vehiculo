@@ -215,7 +215,7 @@ const EditarCompro = () => {
 
       <header className={styles.topBar}>
         <div className={styles.topBarInner}>
-          <button className={styles.backBtn} onClick={() => navigate("/vendedor?tab=publicaciones")}>
+          <button className={styles.backBtn} onClick={() => navigate("/vendedor?tab=publicaciones")} aria-label="Mis publicaciones">
             <ArrowLeft size={16} /> <span>Mis publicaciones</span>
           </button>
           <div className={styles.topBarTitle}>

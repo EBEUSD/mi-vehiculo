@@ -631,7 +631,7 @@
 /* ── Responsive ────────────────────────────── */
 @media (max-width: 1024px) {
   .layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .sidebar {
@@ -645,13 +645,13 @@
   /* La columna lateral ocupa todo el ancho de la grilla (antes se le restaba el
      margen otra vez y quedaba más angosta que las tarjetas del formulario) */
   .layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     width: min(100% - 2rem, 1280px);
     margin: 0 auto;
   }
 
   .grid2 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .topBarVehicle { display: none; }
@@ -663,7 +663,7 @@
 
 @media (max-width: 580px) {
   .sidebar {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .topBarActions .viewBtn { display: none; }

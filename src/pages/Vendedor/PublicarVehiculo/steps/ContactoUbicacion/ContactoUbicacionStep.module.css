@@ -248,7 +248,7 @@
 
 @media (max-width: 1180px) {
   .contactStepLayout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .privacyPanel {
@@ -269,7 +269,7 @@
 @media (max-width: 820px) {
   .contactGrid,
   .privacyPanel {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
