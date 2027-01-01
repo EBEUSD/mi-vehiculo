@@ -57,7 +57,7 @@ const roleBadge    = (r) => ROLE_MAP[r]        || { label: r, cls: "gray" };
 const PAYMENT_STATUS = {
   APPROVED: { label: "Aprobado",  cls: "green"  },
   DECLINED: { label: "Rechazado", cls: "red"    },
-  PENDING:  { label: "Pendiente", cls: "yellow" },
+  PENDING:  { label: "Sin completar", cls: "yellow" }, // checkout iniciado que no se terminó de pagar
   VOIDED:   { label: "Anulado",   cls: "gray"   },
   ERROR:    { label: "Error",     cls: "red"    },
 };
@@ -65,12 +65,26 @@ const PAYMENT_STATUS = {
 const PLAN_LABEL = { GRATUITO: "Gratuito", BASICO: "Básico", PREMIUM: "Premium" };
 const ITEM_LABEL = { vehicle: "Vehículo", product: "Producto", service: "Servicio", wanted: "Compro" };
 
-// Un pago sin plan es de un destaque
-const paymentPlanLabel = (p) => PLAN_LABEL[p.plan] || p.plan || "Destacado";
-const paymentUser = (p) => p.profile || p.user || {};
-const paymentItem = (p) =>
-  p.itemTitle || p.item?.title || p.vehicle?.title || p.product?.title || p.service?.title
-  || ITEM_LABEL[String(p.itemType || "").toLowerCase()] || "—";
+// Un destaque viene con purpose "FEATURE", sin plan y con los días en featuredDays
+const paymentPlanLabel = (p) =>
+  p.purpose === "FEATURE"
+    ? `Destacado${p.featuredDays ? ` ${p.featuredDays} ${p.featuredDays === 1 ? "día" : "días"}` : ""}`
+    : PLAN_LABEL[p.plan] || p.plan || "—";
+const paymentItem = (p) => ITEM_LABEL[String(p.itemType || "").toLowerCase()] || p.itemType || "—";
+
+// Los períodos de facturación van en hora de El Salvador (UTC-6, sin horario de verano)
+const SV_TZ = "America/El_Salvador";
+const svDay = (d) => d.toLocaleDateString("en-CA", { timeZone: SV_TZ }); // "2026-12-31"
+
+// La API solo trae los meses con pagos: se completan los últimos 12 (agrupa por mes en UTC)
+const lastMonths = (rows) => {
+  const byMonth = new Map(rows.map((m) => [m.month, Number(m.amountInCents) || 0]));
+  const now = new Date();
+  return Array.from({ length: 12 }, (_, i) => {
+    const month = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 11 + i, 1)).toISOString().slice(0, 7);
+    return { month, amount: byMonth.get(month) || 0 };
+  });
+};
 
 /* ── Nav ───────────────────────────────────── */
 const NAV = [
@@ -987,20 +1001,15 @@ function ViewFacturacion() {
   const [loadError, setLoadError]   = useState("");
 
   const getRange = () => {
-    const now = new Date();
-    const pad = (n) => String(n).padStart(2, "0");
-    const fmt = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-    const today = fmt(now);
-    // Día completo en hora local: con la fecha sola, "hasta hoy" cortaba a la medianoche UTC
+    const today = svDay(new Date());
+    // Días completos: con la fecha sola, el back corta a la medianoche UTC
     const range = (from, to) => ({
-      from: new Date(`${from}T00:00:00`).toISOString(),
-      to:   new Date(`${to}T23:59:59.999`).toISOString(),
+      from: new Date(`${from}T00:00:00-06:00`).toISOString(),
+      to:   new Date(`${to}T23:59:59.999-06:00`).toISOString(),
     });
     if (preset === "custom") return range(customFrom || today, customTo || today);
-    const d = new Date(now);
     const offsets = { today: 0, "7d": 7, "30d": 30, "90d": 90 };
-    d.setDate(d.getDate() - (offsets[preset] || 30));
-    return range(fmt(d), today);
+    return range(svDay(new Date(Date.now() - (offsets[preset] ?? 30) * 86400000)), today);
   };
 
   useEffect(() => {
@@ -1035,19 +1044,16 @@ function ViewFacturacion() {
     cents != null
       ? `$${(Number(cents) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
       : "—";
-  const fmtDate = (d) => (d ? new Date(d).toLocaleDateString("es-SV") : "—");
+  const fmtDate = (d) => (d ? new Date(d).toLocaleDateString("es-SV", { timeZone: SV_TZ }) : "—");
 
   const statCards = [
     { label: "Ingresos del período",  value: fmtMoney(stats?.revenueInCents),   icon: DollarSign, color: "green", money: true },
     { label: "Pagos aprobados",       value: stats?.approvedCount ?? "—",       icon: CreditCard, color: "blue"   },
-    { label: "Pagos pendientes",      value: stats?.pendingCount ?? "—",        icon: TrendingUp, color: "yellow" },
+    { label: "Iniciados sin completar", value: stats?.pendingCount ?? "—",        icon: TrendingUp, color: "yellow" },
     { label: "Publicaciones gratis",  value: stats?.freePublications ?? "—",    icon: Award,      color: "purple" },
   ];
 
-  const chartMonths = (Array.isArray(stats?.monthly) ? stats.monthly : []).map((m) => ({
-    month:  String(m.month || ""),
-    amount: Number(m.revenueInCents ?? m.amountInCents) || 0,
-  }));
+  const chartMonths = stats?.monthly?.length ? lastMonths(stats.monthly) : [];
   const chartMax = Math.max(...chartMonths.map((m) => m.amount), 1);
   // "2026-12" se arma con partes: new Date("2026-12") es UTC y mostraría el mes anterior
   const monthLabel = (month) => {
@@ -1124,7 +1130,7 @@ function ViewFacturacion() {
           {/* Revenue chart */}
           {chartMonths.length > 0 && (
             <div className={styles.panel}>
-              <div className={styles.panelHead}><h2>Ingresos por mes</h2></div>
+              <div className={styles.panelHead}><h2>Ingresos de los últimos 12 meses</h2></div>
               <div className={styles.chartWrap}>
                 <div className={styles.chartBars}>
                   {chartMonths.map((d, i) => (
@@ -1154,13 +1160,12 @@ function ViewFacturacion() {
                   <option value="">Todos los planes</option>
                   <option value="BASICO">Básico</option>
                   <option value="PREMIUM">Premium</option>
-                  <option value="GRATUITO">Gratuito</option>
                 </select>
                 <select aria-label="Estado" className={styles.select} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
                   <option value="">Todos los estados</option>
                   <option value="APPROVED">Aprobados</option>
                   <option value="DECLINED">Rechazados</option>
-                  <option value="PENDING">Pendientes</option>
+                  <option value="PENDING">Sin completar</option>
                 </select>
               </div>
             </div>
@@ -1176,7 +1181,7 @@ function ViewFacturacion() {
                   </thead>
                   <tbody>
                     {payments.map((p) => {
-                      const u = paymentUser(p);
+                      const u = p.profile || {};
                       const b = PAYMENT_STATUS[p.status] || { label: p.status || "—", cls: "gray" };
                       return (
                         <tr key={p.id}>
