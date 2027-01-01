@@ -27,7 +27,12 @@ const authHeaders = () => {
 const handle = async (res) => {
   const json = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const raw = json.message || json.error || json.msg || json.detail || `HTTP ${res.status}`;
+    // Los 422 de validación no traen `message`: el motivo viene en `errors` (uno por campo)
+    const fieldErrors = Array.isArray(json.errors)
+      ? [...new Map(json.errors.filter((e) => e?.message).map((e) => [e.field, e.message])).values()]
+      : [];
+    const raw = json.message || json.error || json.msg || json.detail
+      || (fieldErrors.length ? fieldErrors : `HTTP ${res.status}`);
     const msg = Array.isArray(raw) ? raw.join(" / ") : raw;
     const err = new Error(typeof msg === "string" ? msg : JSON.stringify(msg));
     err.status = res.status;

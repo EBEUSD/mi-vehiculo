@@ -409,7 +409,7 @@ const DatosVehiculoStep = ({ formData, onChange }) => {
                   value={formData.tipoOperacion || "Venta"}
                   onChange={onChange}
                 >
-                  {OPERATION_TYPES.filter((op) => op !== "Compra").map((op) => (
+                  {OPERATION_TYPES.map((op) => (
                     <option key={op} value={op}>{op}</option>
                   ))}
                 </select>

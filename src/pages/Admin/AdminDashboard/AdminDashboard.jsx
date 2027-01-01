@@ -62,7 +62,15 @@ const PAYMENT_STATUS = {
   ERROR:    { label: "Error",     cls: "red"    },
 };
 
-const PLAN_LABEL = { basic: "Básico", premium: "Premium", featured: "Destacado" };
+const PLAN_LABEL = { GRATUITO: "Gratuito", BASICO: "Básico", PREMIUM: "Premium" };
+const ITEM_LABEL = { vehicle: "Vehículo", product: "Producto", service: "Servicio", wanted: "Compro" };
+
+// Un pago sin plan es de un destaque
+const paymentPlanLabel = (p) => PLAN_LABEL[p.plan] || p.plan || "Destacado";
+const paymentUser = (p) => p.profile || p.user || {};
+const paymentItem = (p) =>
+  p.itemTitle || p.item?.title || p.vehicle?.title || p.product?.title || p.service?.title
+  || ITEM_LABEL[String(p.itemType || "").toLowerCase()] || "—";
 
 /* ── Nav ───────────────────────────────────── */
 const NAV = [
@@ -975,26 +983,32 @@ function ViewFacturacion() {
   const [stats, setStats]           = useState(null);
   const [payments, setPayments]     = useState([]);
   const [loading, setLoading]       = useState(true);
-  const [backendReady, setBackendReady] = useState(true);
+  const [total, setTotal]           = useState(0);
+  const [loadError, setLoadError]   = useState("");
 
   const getRange = () => {
     const now = new Date();
     const pad = (n) => String(n).padStart(2, "0");
     const fmt = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     const today = fmt(now);
-    if (preset === "custom") return { from: customFrom || today, to: customTo || today };
+    // Día completo en hora local: con la fecha sola, "hasta hoy" cortaba a la medianoche UTC
+    const range = (from, to) => ({
+      from: new Date(`${from}T00:00:00`).toISOString(),
+      to:   new Date(`${to}T23:59:59.999`).toISOString(),
+    });
+    if (preset === "custom") return range(customFrom || today, customTo || today);
     const d = new Date(now);
     const offsets = { today: 0, "7d": 7, "30d": 30, "90d": 90 };
     d.setDate(d.getDate() - (offsets[preset] || 30));
-    return { from: fmt(d), to: today };
+    return range(fmt(d), today);
   };
 
   useEffect(() => {
     const { from, to } = getRange();
-    if (!from || !to) return;
     setLoading(true);
+    setLoadError("");
 
-    const qs   = `from=${from}&to=${to}`;
+    const qs   = `from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
     const pqs  = `${qs}${planFilter ? `&plan=${planFilter}` : ""}${statusFilter ? `&status=${statusFilter}` : ""}&limit=50`;
 
     let ignore = false;
@@ -1005,49 +1019,41 @@ function ViewFacturacion() {
       .then(([s, p]) => {
         if (ignore) return;
         setStats(s.data || null);
-        setPayments(Array.isArray(p.data) ? p.data : []);
-        setBackendReady(true);
+        const rows = Array.isArray(p.data) ? p.data : [];
+        setPayments(rows);
+        setTotal(p.meta?.total ?? rows.length);
       })
-      .catch((err) => {
-        const code = err?.status || err?.response?.status;
-        if (!ignore && (code === 404 || code === 501)) setBackendReady(false);
-      })
+      .catch((err) => { if (!ignore) setLoadError(err?.message || "Error de conexión."); })
       .finally(() => { if (!ignore) setLoading(false); });
     return () => { ignore = true; };
     // getRange solo depende de estos mismos filtros
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [preset, customFrom, customTo, planFilter, statusFilter]);
 
-  const fmtMoney = (n) =>
-    n != null
-      ? `$${Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  // La API devuelve los importes en centavos
+  const fmtMoney = (cents) =>
+    cents != null
+      ? `$${(Number(cents) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
       : "—";
   const fmtDate = (d) => (d ? new Date(d).toLocaleDateString("es-SV") : "—");
 
-  if (!backendReady && !loading) {
-    return (
-      <div className={styles.panel} style={{ padding: "3rem 2rem", textAlign: "center" }}>
-        <DollarSign size={42} style={{ color: "#94a3b8", marginBottom: "1rem" }} />
-        <p style={{ fontWeight: 800, fontSize: "1.05rem", color: "#0f172a", margin: "0 0 0.4rem" }}>
-          Módulo no disponible aún
-        </p>
-        <p style={{ color: "#64748b", fontSize: "0.9rem", lineHeight: 1.6, maxWidth: 420, margin: "0 auto 1.5rem" }}>
-          Mientras tanto, los cobros se ven en el panel de Wompi, en Transacciones.
-        </p>
-      </div>
-    );
-  }
-
   const statCards = [
-    { label: "Total recaudado",         value: fmtMoney(stats?.totalRevenue),  icon: DollarSign, color: "green"  },
-    { label: "Ingresos del período",    value: fmtMoney(stats?.periodRevenue), icon: TrendingUp, color: "blue"   },
-    { label: "Transacciones aprobadas", value: stats?.approvedCount ?? "—",    icon: CreditCard, color: "purple" },
-    { label: "Plan más vendido",
-      value: PLAN_LABEL[stats?.topPlan] || stats?.topPlan || "—",              icon: Award,      color: "yellow" },
+    { label: "Ingresos del período",  value: fmtMoney(stats?.revenueInCents),   icon: DollarSign, color: "green", money: true },
+    { label: "Pagos aprobados",       value: stats?.approvedCount ?? "—",       icon: CreditCard, color: "blue"   },
+    { label: "Pagos pendientes",      value: stats?.pendingCount ?? "—",        icon: TrendingUp, color: "yellow" },
+    { label: "Publicaciones gratis",  value: stats?.freePublications ?? "—",    icon: Award,      color: "purple" },
   ];
 
-  const chartDays = stats?.daily || [];
-  const chartMax  = Math.max(...chartDays.map((d) => d.amount || 0), 1);
+  const chartMonths = (Array.isArray(stats?.monthly) ? stats.monthly : []).map((m) => ({
+    month:  String(m.month || ""),
+    amount: Number(m.revenueInCents ?? m.amountInCents) || 0,
+  }));
+  const chartMax = Math.max(...chartMonths.map((m) => m.amount), 1);
+  // "2026-12" se arma con partes: new Date("2026-12") es UTC y mostraría el mes anterior
+  const monthLabel = (month) => {
+    const [y, m] = month.split("-").map(Number);
+    return y && m ? new Date(y, m - 1, 1).toLocaleDateString("es-SV", { month: "short", year: "2-digit" }) : month;
+  };
 
   return (
     <>
@@ -1091,6 +1097,10 @@ function ViewFacturacion() {
 
       {loading ? (
         <p style={{ padding: "2rem", color: "#6b7280", textAlign: "center" }}>Cargando facturación…</p>
+      ) : loadError ? (
+        <p role="alert" style={{ padding: "2rem", color: "#b91c1c", textAlign: "center" }}>
+          No se pudo cargar la facturación: {loadError}
+        </p>
       ) : (
         <>
           {/* Stats */}
@@ -1101,7 +1111,9 @@ function ViewFacturacion() {
                 <article key={s.label} className={`${styles.statCard} ${styles[s.color]}`}>
                   <div className={styles.statIconWrap}><Icon size={22} /></div>
                   <div>
-                    <strong>{typeof s.value === "number" ? s.value.toLocaleString("en-US") : s.value}</strong>
+                    <strong className={s.money ? styles.statMoney : undefined}>
+                      {typeof s.value === "number" ? s.value.toLocaleString("en-US") : s.value}
+                    </strong>
                     <span>{s.label}</span>
                   </div>
                 </article>
@@ -1110,22 +1122,22 @@ function ViewFacturacion() {
           </div>
 
           {/* Revenue chart */}
-          {chartDays.length > 0 && (
+          {chartMonths.length > 0 && (
             <div className={styles.panel}>
-              <div className={styles.panelHead}><h2>Ingresos por día</h2></div>
+              <div className={styles.panelHead}><h2>Ingresos por mes</h2></div>
               <div className={styles.chartWrap}>
                 <div className={styles.chartBars}>
-                  {chartDays.map((d, i) => (
-                    <div key={i} className={styles.chartBarCol} title={`${d.date}: ${fmtMoney(d.amount)}`}>
+                  {chartMonths.map((d, i) => (
+                    <div key={d.month || i} className={styles.chartBarCol} title={`${monthLabel(d.month)}: ${fmtMoney(d.amount)}`}>
                       <div
                         className={styles.chartBar}
-                        style={{ height: `${Math.max(4, Math.round(((d.amount || 0) / chartMax) * 120))}px` }}
+                        style={{ height: `${Math.max(4, Math.round((d.amount / chartMax) * 110))}px` }}
                       />
-                      {(i === 0 || i === Math.floor(chartDays.length / 2) || i === chartDays.length - 1) && (
-                        <span className={styles.chartXLabel}>
-                          {new Date(d.date).toLocaleDateString("es-SV", { day: "2-digit", month: "short" })}
-                        </span>
-                      )}
+                      {/* Todas las columnas llevan etiqueta (vacía si no se muestra) para que las barras queden alineadas */}
+                      <span className={styles.chartXLabel}>
+                        {i === 0 || i === Math.floor(chartMonths.length / 2) || i === chartMonths.length - 1
+                          ? monthLabel(d.month) : "\u00A0"}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -1136,15 +1148,15 @@ function ViewFacturacion() {
           {/* Transactions table */}
           <div className={styles.panel}>
             <div className={styles.panelHead}>
-              <h2>Transacciones <span className={styles.count}>{payments.length}</span></h2>
+              <h2>Transacciones <span className={styles.count}>{total}</span></h2>
               <div className={styles.controls}>
-                <select className={styles.select} value={planFilter} onChange={(e) => setPlanFilter(e.target.value)}>
+                <select aria-label="Plan" className={styles.select} value={planFilter} onChange={(e) => setPlanFilter(e.target.value)}>
                   <option value="">Todos los planes</option>
-                  <option value="basic">Básico</option>
-                  <option value="premium">Premium</option>
-                  <option value="featured">Destacado</option>
+                  <option value="BASICO">Básico</option>
+                  <option value="PREMIUM">Premium</option>
+                  <option value="GRATUITO">Gratuito</option>
                 </select>
-                <select className={styles.select} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+                <select aria-label="Estado" className={styles.select} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
                   <option value="">Todos los estados</option>
                   <option value="APPROVED">Aprobados</option>
                   <option value="DECLINED">Rechazados</option>
@@ -1158,12 +1170,13 @@ function ViewFacturacion() {
                 <table className={styles.table}>
                   <thead>
                     <tr>
-                      <th>Fecha</th><th>Usuario</th><th>Vehículo</th><th>Plan</th>
+                      <th>Fecha</th><th>Usuario</th><th>Publicación</th><th>Plan</th>
                       <th>Monto</th><th>Estado</th><th>Referencia</th>
                     </tr>
                   </thead>
                   <tbody>
                     {payments.map((p) => {
+                      const u = paymentUser(p);
                       const b = PAYMENT_STATUS[p.status] || { label: p.status || "—", cls: "gray" };
                       return (
                         <tr key={p.id}>
@@ -1171,17 +1184,17 @@ function ViewFacturacion() {
                           <td>
                             <div className={styles.userCell}>
                               <span className={styles.avatar}>
-                                {(p.user?.fullName || p.user?.email || "?").charAt(0).toUpperCase()}
+                                {(u.fullName || u.email || "?").charAt(0).toUpperCase()}
                               </span>
                               <div>
-                                <strong>{p.user?.fullName || "—"}</strong>
-                                <small>{p.user?.email || ""}</small>
+                                <strong>{u.fullName || "—"}</strong>
+                                <small>{u.email || ""}</small>
                               </div>
                             </div>
                           </td>
-                          <td className={styles.vehicleCell}>{p.vehicle?.title || "—"}</td>
-                          <td><span className={styles.rolBadge}>{PLAN_LABEL[p.plan] || p.plan || "—"}</span></td>
-                          <td className={styles.price}>{fmtMoney(p.amount)}</td>
+                          <td className={styles.vehicleCell}>{paymentItem(p)}</td>
+                          <td><span className={styles.rolBadge}>{paymentPlanLabel(p)}</span></td>
+                          <td className={styles.price}>{fmtMoney(p.amountInCents)}</td>
                           <td><span className={`${styles.badge} ${styles[b.cls]}`}>{b.label}</span></td>
                           <td className={styles.muted} style={{ fontFamily: "monospace", fontSize: "0.78rem" }}>
                             {p.reference ? `${p.reference.substring(0, 20)}…` : "—"}
@@ -1196,6 +1209,11 @@ function ViewFacturacion() {
                 </table>
               </div>
             </div>
+            {total > payments.length && (
+              <p className={styles.muted} style={{ padding: "0.75rem 1.25rem", margin: 0 }}>
+                Se muestran las últimas {payments.length} de {total}. Achicá el período para ver el resto.
+              </p>
+            )}
           </div>
         </>
       )}

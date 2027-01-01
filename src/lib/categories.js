@@ -40,8 +40,7 @@ export const SERVICE_TYPES = [
   "Talleres de marca y especializados",
   "Mantenimiento preventivo (cambio de aceite y filtros)",
   "Aire acondicionado automotriz",
-  // TODO: "Electricidad y electrónica automotriz". El back todavía rechaza ese tipo (422):
-  // agregarlo cuando acepte serviceType "electricidad-y-electronica-automotriz".
+  "Electricidad y electrónica automotriz",
   "Detailing y tratamientos de pintura",
   "Limpieza de tapicería",
   "CarWash",
@@ -72,7 +71,12 @@ export const serviceTypeLabel = (slug) =>
   SERVICE_TYPE_OPTIONS.find((o) => o.value === slug)?.label || "Servicio";
 
 // Sin "Servicios": los servicios se publican en su propia categoría (pedido de Juan)
-export const OPERATION_TYPES = ["Venta", "Compra", "Alquiler", "Leasing", "Permuta"];
+// ni "Compra": es lo que acepta el back (los avisos de compra van en /compro)
+export const OPERATION_TYPES = ["Venta", "Alquiler", "Leasing", "Permuta"];
+
+// Mismos valores al publicar, editar y filtrar: el filtro del back compara el texto exacto
+export const FUEL_TYPES = ["Gasolina", "Diésel", "Híbrido", "Eléctrico", "Gas LP"];
+export const TRANSMISSION_TYPES = ["Manual", "Automática", "CVT"];
 
 export const SELLER_TYPES = ["Particular", "Agencia/Lote", "Importado"];
 

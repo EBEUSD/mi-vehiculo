@@ -1,14 +1,10 @@
 import { useEffect, useId, useState } from "react";
 import SearchableSelect from "../SearchableSelect/SearchableSelect";
 import styles from "./VehicleFiltersSidebar.module.css";
-import { VEHICLE_CATEGORIES, OPERATION_TYPES, SELLER_TYPES, findVehicleCategory } from "../../lib/categories";
+import { VEHICLE_CATEGORIES, FUEL_TYPES, OPERATION_TYPES, SELLER_TYPES, TRANSMISSION_TYPES, findVehicleCategory } from "../../lib/categories";
 
 // Sin categoría elegida se muestran todos los filtros
 const ALL_FILTERS = { km: true, fuel: true, transmission: true, year: true };
-
-// Mismos valores que se guardan al publicar (CaracteristicasStep)
-const FUEL_OPTIONS = ["Gasolina", "Diésel", "Híbrido", "Eléctrico", "Gas LP"];
-const TRANSMISSION_OPTIONS = ["Manual", "Automática", "CVT"];
 
 // Input numérico con estado local: aplica el filtro con debounce (400ms) o al salir del campo.
 // Vacío = sin filtro.
@@ -212,7 +208,7 @@ const VehicleFiltersSidebar = ({
             onChange={(e) => onFilterChange("fuel", e.target.value)}
           >
             <option value="">Todos</option>
-            {FUEL_OPTIONS.map((f) => <option key={f} value={f}>{f}</option>)}
+            {FUEL_TYPES.map((f) => <option key={f} value={f}>{f}</option>)}
           </select>
         </div>
       )}
@@ -226,7 +222,7 @@ const VehicleFiltersSidebar = ({
             onChange={(e) => onFilterChange("transmission", e.target.value)}
           >
             <option value="">Todas</option>
-            {TRANSMISSION_OPTIONS.map((t) => <option key={t} value={t}>{t}</option>)}
+            {TRANSMISSION_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
           </select>
         </div>
       )}

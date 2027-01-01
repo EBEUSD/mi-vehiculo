@@ -10,7 +10,7 @@ import { formatUSD, isValidPrice, parseMoney } from "../../../lib/money";
 import { formatSvPhone, isValidSvPhone, normalizeSvPhone } from "../../../lib/phone";
 import { IMAGE_ACCEPT, validateImageFiles } from "../../../lib/images";
 import useSafeTimeout from "../../../hooks/useSafeTimeout";
-import { OPERATION_TYPES, VEHICLE_CATEGORIES } from "../../../lib/categories";
+import { FUEL_TYPES, OPERATION_TYPES, TRANSMISSION_TYPES, VEHICLE_CATEGORIES } from "../../../lib/categories";
 import { apiErrorMessage, errorCode, publishItem } from "../../../lib/publishing";
 import LocationSelect from "../shared/LocationSelect/LocationSelect";
 import Field from "../shared/Field/Field";
@@ -30,8 +30,8 @@ const CATEGORY_OPTIONS = VEHICLE_CATEGORIES
   .map((c) => ({ value: c.api, label: c.label }))
   .concat({ value: "OTRO", label: "Otros vehículos" });
 
-const COMBUSTIBLE_OPTIONS = ["Gasolina", "Diésel", "Híbrido", "Eléctrico", "Gas Natural", "Otro"];
-const TRANSMISION_OPTIONS = ["Manual", "Automático", "CVT", "Semiautomático", "Doble embrague"];
+// Si el vehículo tiene guardado un valor que ya no se ofrece, se muestra igual para no cambiarlo sin querer
+const withCurrent = (options, current) => (!current || options.includes(current) ? options : [...options, current]);
 
 const STATUS_OPTIONS = [
   { value: "ACTIVE", label: "Activo",  color: "#059669" },
@@ -71,7 +71,7 @@ const fromApi = (v) => {
     cityId:            String(v.city?.id            || ""),
     ciudad:            v.city?.name                || "",
     combustible:       v.attributes?.find((a) => a.definition?.name?.toLowerCase().includes("combustible"))?.value || "Gasolina",
-    transmision:       v.attributes?.find((a) => a.definition?.name?.toLowerCase().includes("transm"))?.value || "Manual",
+    transmision:       v.attributes?.find((a) => a.definition?.name?.toLowerCase().includes("transm"))?.value?.replace(/^Automático$/, "Automática") || "Manual",
     operacion:         v.attributes?.find((a) => a.definition?.name?.toLowerCase().includes("operaci"))?.value || "Venta",
     status:            v.status || "ACTIVE",
     images:            v.images || [],
@@ -289,8 +289,8 @@ const EditarVehiculo = () => {
       const res = await api.upload(`/vehicles/${form.vehicleId}/images`, fd);
       const newImgs = Array.isArray(res.data) ? res.data : (res.images || []);
       setForm((p) => ({ ...p, images: [...p.images, ...newImgs] }));
-    } catch {
-      setSaveError("No se pudieron subir las imágenes.");
+    } catch (err) {
+      setSaveError(apiErrorMessage(err, "No se pudieron subir las imágenes."));
     } finally {
       setUploadingImages(false);
     }
@@ -455,7 +455,7 @@ const EditarVehiculo = () => {
                 {findAttrDef(attrDefs, "operaci", form.categoria) && (
                   <Field label="Tipo de operación">
                     <select name="operacion" value={form.operacion} onChange={handleChange}>
-                      {OPERATION_TYPES.filter((op) => op !== "Compra").map((op) => (
+                      {withCurrent(OPERATION_TYPES, form.operacion).map((op) => (
                         <option key={op} value={op}>{op}</option>
                       ))}
                     </select>
@@ -499,13 +499,13 @@ const EditarVehiculo = () => {
               <div className={styles.grid2}>
                 <Field label="Combustible">
                   <select name="combustible" value={form.combustible} onChange={handleChange}>
-                    {COMBUSTIBLE_OPTIONS.map((o) => <option key={o} value={o}>{o}</option>)}
+                    {withCurrent(FUEL_TYPES, form.combustible).map((o) => <option key={o} value={o}>{o}</option>)}
                   </select>
                 </Field>
 
                 <Field label="Transmisión">
                   <select name="transmision" value={form.transmision} onChange={handleChange}>
-                    {TRANSMISION_OPTIONS.map((o) => <option key={o} value={o}>{o}</option>)}
+                    {withCurrent(TRANSMISSION_TYPES, form.transmision).map((o) => <option key={o} value={o}>{o}</option>)}
                   </select>
                 </Field>
               </div>

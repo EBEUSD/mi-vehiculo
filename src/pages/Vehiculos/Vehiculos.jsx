@@ -186,8 +186,8 @@ const Vehiculos = () => {
     }
 
     // Atributos dinámicos: attributes[definitionId]=valor. Cada categoría tiene
-    // su propia definición (ids distintos) y el listado no trae los atributos:
-    // sin categoría elegida no hay forma de filtrar y se avisa.
+    // su propia definición (ids distintos): sin categoría elegida no hay un id
+    // para mandarle al servidor y se avisa.
     [
       ["fuel", "combustible", "Combustible"],
       ["transmission", "transm", "Transmisión"],

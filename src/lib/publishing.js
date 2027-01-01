@@ -27,6 +27,8 @@ const MESSAGES = {
   VIDEO_LIMIT_EXCEEDED:       "El plan elegido no incluye videos (o tiene más de los permitidos). Borrá los videos o elegí el plan Premium.",
   VIDEO_TOO_LONG:             "Cada video puede durar hasta 60 segundos.",
   INVALID_VIDEO:              "El archivo no es un video válido (MP4, MOV o WEBM, hasta 50 MB).",
+  INVALID_IMAGE:              "Una de las fotos está dañada o no tiene un formato válido. Cambiala por otra (JPG, PNG o WEBP).",
+  UPLOAD_FAILED:              "No se pudieron subir las fotos. Intentá de nuevo en unos segundos.",
   VIDEO_UPLOAD_FAILED:        "No se pudo subir el video. Intentá de nuevo.",
 };
 

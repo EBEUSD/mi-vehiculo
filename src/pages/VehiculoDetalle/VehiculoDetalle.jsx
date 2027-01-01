@@ -220,6 +220,16 @@ const LeadForm = ({ vehicleId, title, user }) => {
       setError("Nombre, email y mensaje son obligatorios.");
       return;
     }
+    if (form.message.trim().length < 5) {
+      setError("Escribí un mensaje un poco más largo.");
+      return;
+    }
+    // Puede ser un número del exterior: mismo rango que valida el back
+    const phoneDigits = form.phone.replace(/\D/g, "").length;
+    if (form.phone.trim() && (phoneDigits < 7 || phoneDigits > 15)) {
+      setError("Revisá el teléfono: tiene que tener entre 7 y 15 dígitos.");
+      return;
+    }
     setSubmitting(true);
     setError("");
     try {
@@ -230,8 +240,10 @@ const LeadForm = ({ vehicleId, title, user }) => {
         message: form.message.trim(),
       });
       setSent(true);
-    } catch {
-      setError("No se pudo enviar. Intentá de nuevo.");
+    } catch (err) {
+      setError(err?.status === 404 ? "Esta publicación ya no está disponible."
+        : err?.status === 422 ? err.message
+        : "No se pudo enviar. Intentá de nuevo.");
     } finally {
       setSubmitting(false);
     }
@@ -250,7 +262,7 @@ const LeadForm = ({ vehicleId, title, user }) => {
   return (
     <form onSubmit={handleSubmit} className={styles.leadForm} noValidate>
       <label htmlFor={`${id}-name`} className={styles.srOnly}>Tu nombre (obligatorio)</label>
-      <input id={`${id}-name`} type="text" autoComplete="name" placeholder="Tu nombre *" required
+      <input id={`${id}-name`} type="text" autoComplete="name" placeholder="Tu nombre *" required maxLength={100}
         value={form.name} onChange={set("name")} className={styles.leadInput} />
 
       <label htmlFor={`${id}-email`} className={styles.srOnly}>Tu email (obligatorio)</label>
@@ -262,7 +274,7 @@ const LeadForm = ({ vehicleId, title, user }) => {
         value={form.phone} onChange={set("phone")} className={styles.leadInput} />
 
       <label htmlFor={`${id}-msg`} className={styles.srOnly}>Tu mensaje (obligatorio)</label>
-      <textarea id={`${id}-msg`} placeholder="Tu mensaje *" rows={3} required
+      <textarea id={`${id}-msg`} placeholder="Tu mensaje *" rows={3} required maxLength={2000}
         value={form.message} onChange={set("message")} className={`${styles.leadInput} ${styles.leadTextarea}`} />
 
       {error && <p className={styles.leadError} role="alert">{error}</p>}
