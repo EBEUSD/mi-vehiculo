@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ChevronDown, Info, Pencil } from "lucide-react";
 import SearchableSelect from "../../../../../components/SearchableSelect/SearchableSelect";
+import { FUEL_TYPES, TRANSMISSION_TYPES } from "../../../../../lib/categories";
 import styles from "./CaracteristicasCompletasStep.module.css";
 
 const COLOR_SWATCHES = [
@@ -26,8 +27,6 @@ const COLOR_OPTIONS = [
   ...COLOR_SWATCHES.map(({ label }) => ({ value: label, label })),
 ];
 
-const fuelOpts  = ["Gasolina", "Diésel", "Híbrido", "Eléctrico", "Gas LP"];
-const transOpts = ["Manual", "Automática", "CVT"];
 const doorsOpts = ["2", "3", "4", "5"];
 const tracOpts  = ["Delantera 4x2", "Trasera 4x2", "4x4", "AWD"];
 const stateOpts = ["Excelente", "Muy bueno", "Bueno", "Regular"];
@@ -129,7 +128,7 @@ const CaracteristicasCompletasStep = ({ formData, onChange }) => {
           <p className={styles.doneValue}>{formData.combustible}</p>
         ) : (
           <>
-            <Chips opts={fuelOpts} {...chipProps("combustible")} />
+            <Chips opts={FUEL_TYPES} {...chipProps("combustible")} />
             <div className={styles.cardFooter}>
               {snapshot && <button type="button" className={styles.cancelBtn} onClick={cancelEdit}>Cancelar</button>}
               <button
@@ -164,7 +163,7 @@ const CaracteristicasCompletasStep = ({ formData, onChange }) => {
             <p className={styles.doneValue}>{formData.transmision}</p>
           ) : (
             <>
-              <Chips opts={transOpts} {...chipProps("transmision")} />
+              <Chips opts={TRANSMISSION_TYPES} {...chipProps("transmision")} />
               <div className={styles.cardFooter}>
                 <button type="button" className={styles.cancelBtn} onClick={cancelEdit}>Cancelar</button>
                 <button

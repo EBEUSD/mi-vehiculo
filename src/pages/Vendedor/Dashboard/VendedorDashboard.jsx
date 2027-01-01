@@ -17,6 +17,7 @@ import { DEPARTAMENTOS, serviceTypeLabel } from "../../../lib/categories";
 import { ITEM_RESOURCE } from "../../../lib/wompi";
 import { budgetText, wantedCategoryLabel } from "../../../lib/wanted";
 import { validateImageFiles } from "../../../lib/images";
+import { normalizeWebsite } from "../PublicarServicio/serviceForm";
 import useSafeTimeout from "../../../hooks/useSafeTimeout";
 import { isValidSvPhone, normalizeSvPhone } from "../../../lib/phone";
 import styles from "./VendedorDashboard.module.css";
@@ -771,7 +772,7 @@ function ViewPerfil({ onPausedAll }) {
         setForm({
           fullName:     d.fullName     || "",
           phone:        d.phone        || "",
-          birthDate:    d.birthDate    || "",
+          birthDate:    (d.birthDate || "").slice(0, 10), // viene como fecha ISO con hora
           docType:      d.documentType   || meta.document_type || "DUI",
           docNumber:    d.documentNumber || d.dui || meta.document_number || "",
           nit:          d.nit            || meta.nit || "",
@@ -855,6 +856,12 @@ function ViewPerfil({ onPausedAll }) {
       setFormError("El teléfono de la empresa debe tener 8 dígitos.");
       return;
     }
+    // undefined si está vacío: el back rechaza "" (422) y no dejaba guardar el perfil
+    const site = isBusiness ? normalizeWebsite(website) : undefined;
+    if (site === null) {
+      setFormError("Ingresá un sitio web válido (ej.: miempresa.com).");
+      return;
+    }
     if (isMock) { setSaved(true); later(() => setSaved(false), 2000); return; }
     setSaving(true); setFormError("");
     const { docType, docNumber, nit, ...personal } = form;
@@ -863,17 +870,20 @@ function ViewPerfil({ onPausedAll }) {
       accountType:    isBusiness ? "EMPRESA" : "PARTICULAR",
       documentType:   docType,
       documentNumber: docNumber,
-      dui:            docType === "DUI" ? docNumber : "",
+      dui:            (docType === "DUI" && docNumber) || undefined,
       nit,
       ...(isBusiness ? { companyName: companyName.trim(), nrc: companyNrc.trim() } : {}),
     };
     try {
       await api.patch("/profile", {
         ...personal,
+        // Opcionales sin completar: el back los rechaza como "" (422) y no se guardaba nada
+        birthDate:          personal.birthDate || undefined,
+        gender:             personal.gender    || undefined,
         ...identity,
         sellerType:         SELLER_TYPE_TO_API[sellerType] || "individual",
         companyDescription: isBusiness ? companyDesc : undefined,
-        website:            isBusiness ? website     : undefined,
+        website:            site,
         ...(isBusiness ? {
           companyAddress: companyAddress.trim(),
           companyPhone:   normalizeSvPhone(companyPhone) || "",
@@ -1162,7 +1172,7 @@ function ViewPerfil({ onPausedAll }) {
                 </div>
                 <div className={styles.profileField}>
                   <label htmlFor="perfil-13">Sitio web</label>
-                  <input id="perfil-13" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://tusitio.com" type="url" />
+                  <input id="perfil-13" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="Ej: miempresa.com" inputMode="url" />
                 </div>
                 <div className={styles.profileField}>
                   <label htmlFor="perfil-14">NRC (opcional)</label>

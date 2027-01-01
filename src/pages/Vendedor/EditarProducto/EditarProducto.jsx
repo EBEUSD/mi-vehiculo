@@ -177,8 +177,8 @@ const EditarProducto = () => {
       const res = await api.upload(`/products/${form.productId}/images`, fd);
       const newImgs = Array.isArray(res.data) ? res.data : (res.images || []);
       setForm((p) => ({ ...p, images: [...p.images, ...newImgs] }));
-    } catch {
-      setSaveError("No se pudieron subir las imágenes.");
+    } catch (err) {
+      setSaveError(apiErrorMessage(err, "No se pudieron subir las imágenes."));
     } finally {
       setUploadingImages(false);
     }
