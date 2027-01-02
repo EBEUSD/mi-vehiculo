@@ -131,7 +131,7 @@ const EditarServicio = () => {
         contactPhone: normalizeSvPhone(form.phone),
         showWhatsapp: form.showWhatsapp,
         contactHours: form.contactHours || undefined,
-        website:      normalizeWebsite(form.website),
+        website:      normalizeWebsite(form.website) ?? null,
       });
       setSaved(true);
       later(() => setSaved(false), 3000);

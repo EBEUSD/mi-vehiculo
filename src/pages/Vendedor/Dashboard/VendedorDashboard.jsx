@@ -856,7 +856,6 @@ function ViewPerfil({ onPausedAll }) {
       setFormError("El teléfono de la empresa debe tener 8 dígitos.");
       return;
     }
-    // undefined si está vacío: el back rechaza "" (422) y no dejaba guardar el perfil
     const site = isBusiness ? normalizeWebsite(website) : undefined;
     if (site === null) {
       setFormError("Ingresá un sitio web válido (ej.: miempresa.com).");
@@ -877,14 +876,14 @@ function ViewPerfil({ onPausedAll }) {
     try {
       await api.patch("/profile", {
         ...personal,
-        // Opcionales sin completar: el back los rechaza como "" (422) y no se guardaba nada
-        birthDate:          personal.birthDate || undefined,
-        gender:             personal.gender    || undefined,
+        // null borra el dato guardado
+        birthDate:          personal.birthDate || null,
+        gender:             personal.gender    || null,
         ...identity,
         sellerType:         SELLER_TYPE_TO_API[sellerType] || "individual",
         companyDescription: isBusiness ? companyDesc : undefined,
-        website:            site,
         ...(isBusiness ? {
+          website:        site ?? null,
           companyAddress: companyAddress.trim(),
           companyPhone:   normalizeSvPhone(companyPhone) || "",
         } : {}),
