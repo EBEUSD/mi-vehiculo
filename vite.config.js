@@ -70,20 +70,9 @@ export default defineConfig({
               cacheableResponse: { statuses: [200] },
             },
           },
-          {
-            // Las <img> de otro dominio dan respuestas opacas (status 0): no se sabe
-            // si fue un error. Con CacheFirst un fallo quedaba guardado 7 días y la
-            // foto se veía rota aunque la URL anduviera. StaleWhileRevalidate la
-            // vuelve a pedir y se corrige sola en la siguiente visita.
-            // Nombre nuevo para no reutilizar lo guardado con la versión anterior.
-            urlPattern: /^https:\/\/res\.cloudinary\.com\//,
-            handler: 'StaleWhileRevalidate',
-            options: {
-              cacheName: 'cloudinary-images-v2',
-              expiration: { maxEntries: 200, maxAgeSeconds: 7 * 24 * 60 * 60 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
+          // Las fotos de Cloudinary NO van acá: el service worker las pediría con fetch y la CSP
+          // (connect-src) lo bloquea, así que se veían rotas desde la segunda visita.
+          // Las guarda la caché normal del navegador.
         ],
       },
     }),
